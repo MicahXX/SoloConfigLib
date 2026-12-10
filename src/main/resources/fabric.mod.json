@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "soloconfiglib",
+  "version": "${version}",
+  "name": "SoloConfigLib",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/soloconfiglib/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.micahcode.soloconfiglib.client.SoloConfigLibClientClient"
+    ],
+    "main": [
+      "me.micahcode.soloconfiglib.SoloConfigLibClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
