@@ -196,6 +196,14 @@ public final class Draw {
         centeredText(label, r, theme.accentText(), true);
     }
 
+    /** A closed dropdown, the value on a button with a chevron. Open it with ControlContext.dropdown. */
+    public void dropdown(Rect r, Component value, double hover, boolean enabled) {
+        frame(r, hover, enabled);
+        int textX = r.x() + 5;
+        text(value, textX, r.y() + (r.height() - 8) / 2, r.right() - 13 - textX, enabled ? theme.text() : theme.disabledText(), enabled);
+        chevronDown(r.right() - 10, r.centerY() - 1, enabled ? Colors.mix(theme.faint(), theme.text(), hover) : theme.disabledText());
+    }
+
     public void onOffButton(Rect r, boolean on, Component onLabel, Component offLabel, double hover, boolean enabled) {
         frame(r, hover, enabled);
         int color = !enabled ? theme.disabledText() : on ? theme.accentText() : 0xFF9A9A9A;
