@@ -44,8 +44,8 @@ final class MenuIconButton extends Button {
 
     private void icon(GuiGraphicsExtractor g) {
         int size = logo != null ? 16 : 15;
-        int x = getX() + (getWidth() - size) / 2;
-        int y = getY() + (getHeight() - size) / 2;
+        int x = getX() + getWidth() / 2 - size / 2;
+        int y = getY() + getHeight() / 2 - size / 2;
         if (logo != null) {
             int color = Math.round(alpha * 255) << 24 | 0xFFFFFF;
             g.blit(GuiPipeline.TEXTURED, logo, x, y, 0, 0, size, size, size, size, color);
