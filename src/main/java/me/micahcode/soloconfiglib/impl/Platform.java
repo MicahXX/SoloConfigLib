@@ -9,6 +9,8 @@ import java.util.Optional;
 /** The few things the lib needs from the mod loader. */
 @ApiStatus.Internal
 public final class Platform {
+    private static boolean declaredLoaded;
+
     private Platform() {
     }
 
@@ -37,6 +39,42 @@ public final class Platform {
         /*var mods = net.neoforged.fml.ModList.get();
         if (mods == null) return Optional.empty();
         return mods.getModContainerById(modId).map(mod -> mod.getModInfo().getDisplayName());
+        *///?}
+    }
+
+    /**
+     * Loads the configs mods list for the lib, the "soloconfiglib" entrypoint on Fabric and a mod
+     * property of the same name on NeoForge, both like {@code "com.example.MyConfig::CONFIG"}.
+     */
+    public static synchronized void loadDeclaredConfigs() {
+        //? if fabric {
+        SoloConfigLibClient.loadEntrypoints();
+        //?} else {
+        /*if (declaredLoaded) return;
+        var mods = net.neoforged.fml.ModList.get();
+        if (mods == null) return;
+        declaredLoaded = true;
+        for (var mod : mods.getMods()) {
+            if (!(mod.getModProperties().get("soloconfiglib") instanceof String reference)) continue;
+            try {
+                int split = reference.indexOf("::");
+                Class<?> owner = Class.forName(split < 0 ? reference : reference.substring(0, split), true, Platform.class.getClassLoader());
+                if (split >= 0) owner.getField(reference.substring(split + 2)).get(null);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                SoloConfig.LOGGER.error("Couldn't load the config of {}", mod.getModId(), e);
+            }
+        }
+        *///?}
+    }
+
+    public static Optional<String> modIconPath(String modId) {
+        //? if fabric {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(modId)
+                .flatMap(mod -> mod.getMetadata().getIconPath(64));
+        //?} else {
+        /*var mods = net.neoforged.fml.ModList.get();
+        if (mods == null) return Optional.empty();
+        return mods.getModContainerById(modId).flatMap(mod -> mod.getModInfo().getLogoFile());
         *///?}
     }
 

@@ -33,6 +33,7 @@ stonecutter parameters {
         // 26.1 renamed rendering to extracting render state
         string(current.parsed < "26.1") {
             replace("GuiGraphicsExtractor", "GuiGraphics")
+            replace("extractRenderStateWithTooltipAndSubtitles", "renderWithTooltipAndSubtitles")
             replace("extractMenuBackground", "renderMenuBackground")
             replace("graphics.text(", "graphics.drawString(")
             replace("graphics.item(", "graphics.renderItem(")

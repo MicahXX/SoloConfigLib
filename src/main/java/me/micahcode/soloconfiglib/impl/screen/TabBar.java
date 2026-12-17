@@ -75,12 +75,12 @@ final class TabBar {
     /** Where the panel's top edge has to stay open, empty when no tab is open or it's scrolled away. */
     int openFrom() {
         if (openTab == null) return 0;
-        return Math.max(openTab.rect().x() + 1, strip.x());
+        return Math.max(openTab.rect().x(), strip.x());
     }
 
     int openTo() {
         if (openTab == null) return 0;
-        return Math.min(openTab.rect().right() - 1, strip.right());
+        return Math.min(openTab.rect().right(), strip.right());
     }
 
     /** While searching, tabs without results are grayed out. */
@@ -137,10 +137,10 @@ final class TabBar {
         d.panelBackground(new Rect(r.x() + 1, r.y(), r.width() - 2, 1), theme.mainPanel());
         d.panelBackground(new Rect(r.x(), r.y() + 1, r.width(), r.height() - 1), theme.mainPanel());
         d.gradient(new Rect(r.x() + 1, r.y() + 1, r.width() - 2, r.height() / 2), 0x12FFFFFF, 0);
-        int light = (theme.panelLight() & 0xFFFFFF) | 0x48000000;
+        // the panel's own edge color, so the tab's left side and the panel's run on as one line
+        int light = theme.panelLight();
         d.fill(r.x() + 1, r.y(), r.right() - 1, r.y() + 1, light);
         d.fill(r.x(), r.y() + 1, r.x() + 1, r.bottom() + 1, light);
-        // the theme's full dark edge reads as a black line next to the faint lit side, so it is toned down
         int dark = (theme.panelDark() & 0xFFFFFF) | 0x40000000;
         d.fill(r.right() - 1, r.y() + 1, r.right(), r.bottom(), dark);
     }

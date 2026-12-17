@@ -39,6 +39,7 @@ public final class LibSettings {
     private static final Group BEHAVIOR = CONFIG.category("screens").group("behavior");
     public static final BooleanOption TYPE_TO_SEARCH = BEHAVIOR.toggle("typeToSearch", true);
     public static final BooleanOption ASK_BEFORE_DISCARD = BEHAVIOR.toggle("askBeforeDiscard", true);
+    public static final BooleanOption MENU_BUTTON = BEHAVIOR.toggle("menuButton", true);
 
     private LibSettings() {
     }
@@ -68,6 +69,10 @@ public final class LibSettings {
 
     public static boolean askBeforeDiscard() {
         return ASK_BEFORE_DISCARD.pending();
+    }
+
+    public static boolean showMenuButton() {
+        return MENU_BUTTON.get();
     }
 
     private static boolean highContrast() {

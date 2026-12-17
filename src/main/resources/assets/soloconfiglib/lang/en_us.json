@@ -45,5 +45,14 @@
   "soloconfiglib.config.typeToSearch": "Type to search",
   "soloconfiglib.config.typeToSearch.desc": "Start typing anywhere on a config screen to search it.",
   "soloconfiglib.config.askBeforeDiscard": "Ask before discarding",
-  "soloconfiglib.config.askBeforeDiscard.desc": "When closing a screen with unsaved changes, ask whether to save them. Off throws them away."
+  "soloconfiglib.config.askBeforeDiscard.desc": "When closing a screen with unsaved changes, ask whether to save them. Off throws them away.",
+  "soloconfiglib.config.menuButton": "Menu button",
+  "soloconfiglib.config.menuButton.desc": "A button beside Mods on the title and pause screens that opens the settings of mods using SCL. Without Mod Menu on Fabric it's the only way into them.",
+
+  "soloconfiglib.menu.one": "%s Settings",
+  "soloconfiglib.menu.many": "Mod Settings",
+  "soloconfiglib.picker.title": "Mod Settings",
+  "soloconfiglib.picker.count": "%s settings",
+  "soloconfiglib.picker.count.one": "1 setting",
+  "soloconfiglib.picker.libSettings": "SCL Settings"
 }

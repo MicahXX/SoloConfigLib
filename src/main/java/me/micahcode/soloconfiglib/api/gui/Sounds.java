@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Most controls sound like the block or item they stand for, toggles and resets use the plain
+ * Most controls sound like the block or item they stand for, toggles, resets and saving use the plain
  * button click. Use these in custom controls too so
  * the volume setting applies.
  */
@@ -55,7 +55,7 @@ public final class Sounds {
     }
 
     public static void saved() {
-        play(SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 0.25f);
+        click();
     }
 
     /** At the screen's volume with a bit of pitch variation. */

@@ -10,11 +10,15 @@ You only need this if a mod you use asks for it. What you get in those mods' set
 - **Search**: start typing anywhere to find a setting
 - **Undo and redo** (Ctrl+Z, Ctrl+Y), and nothing changes until you press Save (Ctrl+S)
 - **A description** of whatever you point at, with a live preview where it helps
-- **Sounds** that fit each control, like a lever click for switches
+- **Sounds** that fit each control
 - **Keyboard control**: arrow keys to move, Enter to change, Tab for the next tab
 - Color picker, dropdowns with item icons, lists, key bindings and more
 
-SoloConfigLib has its own settings too (theme, sound volume, reduced motion). With Mod Menu installed you'll find them under SoloConfigLib.
+A button beside Mods on the title and pause screens opens the settings of every mod using SoloConfigLib, with a list to pick from when there are several.
+
+SoloConfigLib has its own settings too (theme, sound volume, reduced motion, the menu button), under SCL Settings in that list or under SoloConfigLib in Mod Menu.
+
+Works on Fabric and NeoForge with no other mods needed. Mod Menu is optional.
 
 ## For developers
 
@@ -40,14 +44,21 @@ MyConfig.CONFIG.open();
 - If a config file can't be read, it's kept as a backup and the player sees a toast, instead of the game crashing.
 - Option types: toggle, slider, number, choice (enum or list), text, color, list, key binding, button, label, custom widget and custom option.
 
-### Mod Menu
+### Listing your config
 
-A config gets a Mod Menu button automatically once its class is loaded. To be safe, list it in your `fabric.mod.json`:
+List your config so the menu button and Mod Menu find it before its class is loaded. In `fabric.mod.json`:
 
 ```json
 "entrypoints": {
   "soloconfiglib": ["com.example.mymod.MyConfig::CONFIG"]
 }
+```
+
+In `neoforge.mods.toml`:
+
+```toml
+[modproperties.mymod]
+soloconfiglib = "com.example.mymod.MyConfig::CONFIG"
 ```
 
 ## License
