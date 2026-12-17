@@ -9,13 +9,7 @@ base.archivesName = "soloconfiglib-fabric"
 
 val javaVersion = sc.properties["java"].toInt()
 
-// the test mod has its own source set so none of it ends up in the lib jar,
-// run it with ./gradlew :26.4-fabric:runTestmodClient
 val main = sourceSets["main"]
-val testmod = sourceSets.create("testmod") {
-    compileClasspath += main.compileClasspath + main.output
-    runtimeClasspath += main.runtimeClasspath + main.output
-}
 
 repositories {
     maven("https://maven.terraformersmc.com/releases/") { name = "Terraformers" }
@@ -36,16 +30,11 @@ dependencies {
 loom {
     mods {
         register("soloconfiglib") { sourceSet(main) }
-        register("scltest") { sourceSet(testmod) }
     }
 
+    // one game folder for every version, the lib's own settings open from Mod Menu
     runs {
-        register("testmodClient") {
-            client()
-            name = "Testmod Client"
-            source(testmod)
-            runDir = "../../run"
-        }
+        named("client") { runDir = "../../run" }
     }
 }
 
@@ -71,11 +60,6 @@ tasks {
         inputs.properties(props)
         filesMatching("fabric.mod.json") { expand(props) }
         exclude("META-INF/neoforge.mods.toml")
-    }
-
-    named<ProcessResources>("processTestmodResources") {
-        inputs.property("version", project.version.toString())
-        filesMatching("fabric.mod.json") { expand("version" to project.version.toString()) }
     }
 
     withType<Jar>().configureEach {

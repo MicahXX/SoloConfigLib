@@ -50,10 +50,6 @@ A config gets a Mod Menu button automatically once its class is loaded. To be sa
 }
 ```
 
-### Test mod
-
-`./gradlew runTestmodClient` starts a game with a test config that uses every option type. In game, press K to open it, or Shift+K for the lib's own settings.
-
 ## License
 
 MIT
