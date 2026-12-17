@@ -14,7 +14,7 @@ You only need this if a mod you use asks for it. What you get in those mods' set
 - **Keyboard control**: arrow keys to move, Enter to change, Tab for the next tab
 - Color picker, dropdowns with item icons, lists, key bindings and more
 
-A button beside Mods on the title and pause screens opens the settings of every mod using SoloConfigLib, with a list to pick from when there are several.
+A button beside Mods on the title and pause screens opens the settings of every mod using SoloConfigLib. With one mod it shows that mod's logo and opens its settings, with several it opens a list to pick from.
 
 SoloConfigLib has its own settings too (theme, sound volume, reduced motion, the menu button), under SCL Settings in that list or under SoloConfigLib in Mod Menu.
 

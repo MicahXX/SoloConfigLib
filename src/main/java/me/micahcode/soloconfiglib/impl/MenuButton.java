@@ -5,15 +5,12 @@ import me.micahcode.soloconfiglib.api.gui.Rect;
 import me.micahcode.soloconfiglib.impl.screen.ModPickerScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +26,6 @@ import java.util.function.Consumer;
 /** The button beside Mods on the title and pause screens that opens the settings of mods using the lib. */
 @ApiStatus.Internal
 public final class MenuButton {
-    private static final Identifier SPRITE = Identifier.fromNamespaceAndPath("soloconfiglib", "icon/menu");
     private static final int SIZE = 20;
     private static final int GAP = 4;
     private static final int SCREEN_MARGIN = 2;
@@ -88,19 +84,15 @@ public final class MenuButton {
     }
 
     private static AbstractWidget create(List<SoloConfig> configs) {
-        Component label = configs.size() == 1
+        boolean one = configs.size() == 1;
+        Component label = one
                 ? Component.translatable("soloconfiglib.menu.one", configs.getFirst().title())
                 : Component.translatable("soloconfiglib.menu.many");
         // must not capture the screen, it's the weak key the button is stored under
-        Button button = SpriteIconButton.builder(label, pressed -> {
-                    Minecraft minecraft = Minecraft.getInstance();
-                    open(minecraft.gui.screen());
-                }, true)
-                .size(SIZE, SIZE)
-                .sprite(SPRITE, 15, 15)
-                .withTootip()
-                .build();
-        return button;
+        return new MenuIconButton(SIZE, label, one ? ModIcons.icon(configs.getFirst().id()) : null, pressed -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            open(minecraft.gui.screen());
+        });
     }
 
     private static @Nullable Spot findSpot(Screen screen, boolean title) {
