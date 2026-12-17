@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -29,6 +30,8 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
     private Supplier<T> getter;
     private Consumer<T> setter;
     private boolean stored = true;
+    private Runnable customReset;
+    private Predicate<T> customDefault;
 
     protected AbstractOption(String id, T defaultValue, Codec<T> codec) {
         super(id);
@@ -55,6 +58,17 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
     public S bind(Supplier<T> getter, Consumer<T> setter) {
         this.getter = Objects.requireNonNull(getter);
         this.setter = Objects.requireNonNull(setter);
+        return self();
+    }
+
+    /**
+     * Replaces what reset does, for values where going back to the default would lose something,
+     * like a preset picker that should keep the player's saved presets. {@code isDefault} decides
+     * when the reset arrow shows. The reset may change other options too.
+     */
+    public S resetWith(Runnable reset, Predicate<T> isDefault) {
+        this.customReset = Objects.requireNonNull(reset);
+        this.customDefault = Objects.requireNonNull(isDefault);
         return self();
     }
 
@@ -95,7 +109,7 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
 
     @Override
     public boolean isDefault() {
-        return Objects.equals(pending, defaultValue);
+        return customDefault != null ? customDefault.test(pending) : Objects.equals(pending, defaultValue);
     }
 
     @Override
@@ -124,7 +138,8 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
     }
 
     public void resetPending() {
-        setPending(defaultValue);
+        if (customReset != null) customReset.run();
+        else setPending(defaultValue);
     }
 
     public void revertPending() {
