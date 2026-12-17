@@ -20,5 +20,5 @@ hs_err_pid*
 # Common working directory
 run
 
-# release jars are uploaded, not committed
-modrinth/*.jar
+# store page text, screenshots and release jars, only used locally
+modrinth/
