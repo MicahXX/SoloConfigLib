@@ -27,6 +27,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,6 +52,9 @@ public final class ConfigScreen extends Screen implements ControlContext {
     private static final int MARGIN = 6;
     private static final int GAP = 4;
     private static final int OFFSCREEN = Integer.MIN_VALUE / 2;
+    private static final Identifier SEARCH_ICON = Identifier.withDefaultNamespace("icon/search");
+    // the search text starts right of the 12 px icon
+    private static final int SEARCH_TEXT_X = 17;
 
     private final SoloConfig config;
     private final Screen parent;
@@ -161,8 +165,9 @@ public final class ConfigScreen extends Screen implements ControlContext {
     private void renderSearch(Draw d, Rect r, int mouseX, int mouseY) {
         boolean over = r.contains(mouseX, mouseY);
         d.textField(r, searchFocused, searchHover.approach(over && !searchFocused ? 1 : 0, 30), false);
-        d.magnifier(r.x() + 5, r.centerY() - 2, searchFocused ? theme.text() : theme.faint());
-        search.render(d, r.x() + 14, r.y() + (r.height() - 8) / 2, r.width() - 18, searchFocused,
+        // vanilla's own search icon, the one from the social interactions screen
+        d.sprite(SEARCH_ICON, r.x() + 2, r.y() + (r.height() - 12) / 2, 12, 12);
+        search.render(d, r.x() + SEARCH_TEXT_X, r.y() + (r.height() - 8) / 2, r.width() - SEARCH_TEXT_X - 4, searchFocused,
                 Component.translatable("soloconfiglib.screen.search"), theme.text(), theme.faint());
     }
 
@@ -248,7 +253,7 @@ public final class ConfigScreen extends Screen implements ControlContext {
         if (searchRect.contains(mx, my)) {
             focus(null);
             searchFocused = true;
-            search.click(font, mx, searchRect.x() + 14, false);
+            search.click(font, mx, searchRect.x() + SEARCH_TEXT_X, false);
             if (doubleClick) search.selectAll();
             return true;
         }

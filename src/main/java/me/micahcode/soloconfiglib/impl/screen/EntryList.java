@@ -220,7 +220,7 @@ final class EntryList {
         if (resetShown > 0.01) {
             boolean overReset = over && reset.contains(mouseX, mouseY);
             int color = overReset ? theme.accentText() : over ? theme.text() : theme.faint();
-            d.resetIcon(reset.x() + 3, reset.y() + 4, Colors.fade(color, resetShown));
+            d.resetIcon(reset.x() + 2, reset.y() + (reset.height() - 8) / 2, Colors.fade(color, resetShown));
         }
         int nameRight = (resetShown > 0.01 ? reset.x() : controlLeft) - 6;
         int nameColor = enabled ? Colors.mix(theme.optionName(), theme.text(), hover) : theme.disabledText();

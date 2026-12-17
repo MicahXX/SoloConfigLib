@@ -116,7 +116,7 @@ final class DetailsPanel {
 
         boolean overReset = reset.contains(mouseX, mouseY);
         d.frame(reset, hover(Action.RESET, canReset && overReset), canReset);
-        d.resetIcon(reset.x() + 4, reset.y() + 4, canReset ? d.theme().text() : d.theme().disabledText());
+        d.resetIcon(reset.x() + (reset.width() - 8) / 2, reset.y() + (reset.height() - 8) / 2, canReset ? d.theme().text() : d.theme().disabledText());
         if (overReset) {
             d.graphics().setTooltipForNextFrame(d.font(), Component.translatable("soloconfiglib.screen.resetTab", tab.name()), mouseX, mouseY);
         }

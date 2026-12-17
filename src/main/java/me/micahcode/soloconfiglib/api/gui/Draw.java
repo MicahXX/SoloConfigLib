@@ -35,14 +35,25 @@ public final class Draw {
     private static final FormattedText ELLIPSIS = FormattedText.of("…");
 
     // '#' is a pixel
+    // an arrow turning back, 8 x 8
     private static final String[] RESET_ICON = {
-            "..###..",
-            "##...#.",
-            "##....#",
-            "#.....#",
+            "...###..",
+            "#.#...#.",
+            "##.....#",
+            "###....#",
+            ".......#",
+            "#......#",
+            ".#....#.",
+            "..####..",
+    };
+    private static final String[] MAGNIFIER_ICON = {
+            ".###...",
+            "#...#..",
+            "#...#..",
+            "#...#..",
+            ".###...",
+            ".....#.",
             "......#",
-            ".#...#.",
-            "..###..",
     };
     private static final String[] CHECK_ICON = {
             "......#",
@@ -350,12 +361,9 @@ public final class Draw {
         }
     }
 
+    /** 7 x 7, in one color. The lib's search field uses vanilla's colored search sprite instead. */
     public void magnifier(int x, int y, int color) {
-        graphics.fill(x + 1, y, x + 3, y + 1, color);
-        graphics.fill(x, y + 1, x + 1, y + 3, color);
-        graphics.fill(x + 3, y + 1, x + 4, y + 3, color);
-        graphics.fill(x + 1, y + 3, x + 3, y + 4, color);
-        graphics.fill(x + 4, y + 4, x + 5, y + 5, color);
+        glyph(MAGNIFIER_ICON, x, y, color);
     }
 
     public void gripIcon(int x, int y, int color) {
