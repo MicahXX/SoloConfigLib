@@ -10,8 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Most controls sound like the block or item they stand for, toggles, resets and saving use the plain
- * button click. Use these in custom controls too so
+ * Most controls sound like the block or item they stand for, toggles, resets, tabs and saving use
+ * the plain button click. Use these in custom controls too so
  * the volume setting applies.
  */
 public final class Sounds {
@@ -27,7 +27,7 @@ public final class Sounds {
     }
 
     public static void page() {
-        play(SoundEvents.BOOK_PAGE_TURN, 1, 0.8f);
+        click();
     }
 
     public static void tick(double fraction) {
