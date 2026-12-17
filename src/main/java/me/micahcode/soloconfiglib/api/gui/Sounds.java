@@ -10,7 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Every control sounds like the block or item it stands for. Use these in custom controls too so
+ * Most controls sound like the block or item they stand for, toggles and resets use the plain
+ * button click. Use these in custom controls too so
  * the volume setting applies.
  */
 public final class Sounds {
@@ -22,7 +23,7 @@ public final class Sounds {
     }
 
     public static void toggle(boolean on) {
-        play(SoundEvents.LEVER_CLICK, on ? 0.6f : 0.5f, 0.3f);
+        click();
     }
 
     public static void page() {
@@ -34,7 +35,7 @@ public final class Sounds {
     }
 
     public static void reset() {
-        play(SoundEvents.GRINDSTONE_USE, 1.1f, 0.25f);
+        click();
     }
 
     public static void chime() {

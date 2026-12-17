@@ -140,7 +140,9 @@ final class TabBar {
         int light = (theme.panelLight() & 0xFFFFFF) | 0x48000000;
         d.fill(r.x() + 1, r.y(), r.right() - 1, r.y() + 1, light);
         d.fill(r.x(), r.y() + 1, r.x() + 1, r.bottom() + 1, light);
-        d.fill(r.right() - 1, r.y() + 1, r.right(), r.bottom(), theme.panelDark());
+        // the theme's full dark edge reads as a black line next to the faint lit side, so it is toned down
+        int dark = (theme.panelDark() & 0xFFFFFF) | 0x40000000;
+        d.fill(r.right() - 1, r.y() + 1, r.right(), r.bottom(), dark);
     }
 
     private void revealPending(List<Category> categories, int[] widths) {
