@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "scltest",
+  "version": "${version}",
+  "name": "SoloConfigLib Test Mod",
+  "description": "Every SoloConfigLib option in one screen. Press K in game, Shift+K for the lib's own settings.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.micahcode.soloconfiglib.testmod.TestMod"
+    ],
+    "soloconfiglib": [
+      "me.micahcode.soloconfiglib.testmod.TestConfig::CONFIG"
+    ]
+  },
+  "depends": {
+    "soloconfiglib": "*",
+    "fabric-api": "*"
+  }
+}
