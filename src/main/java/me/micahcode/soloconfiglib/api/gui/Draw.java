@@ -21,6 +21,7 @@ import java.util.List;
  * from 0 to 1.
  */
 public final class Draw {
+    private static final Identifier LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
     private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
     private static final Identifier BUTTON_HOVERED = Identifier.withDefaultNamespace("widget/button_highlighted");
     private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
@@ -151,7 +152,7 @@ public final class Draw {
      */
     public void panelBackground(Rect r, int background) {
         if (theme.texturedPanels()) {
-            Screen.extractMenuBackgroundTexture(graphics, Screen.INWORLD_MENU_LIST_BACKGROUND, r.x(), r.y(), r.x(), r.y(), r.width(), r.height());
+            Screen.extractMenuBackgroundTexture(graphics, LIST_BACKGROUND, r.x(), r.y(), r.x(), r.y(), r.width(), r.height());
             fill(r, 0xA0000000);
         } else {
             fill(r, background);

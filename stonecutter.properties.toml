@@ -1,0 +1,72 @@
+mod.id = "soloconfiglib"
+mod.name = "SoloConfigLib"
+mod.version = "1.0"
+
+# lowest fabric loader the lib accepts, quilt reports 0.19.5 on 26.4
+mod.fabric_loader_min = "0.16.0"
+loomx.loom_version = "1.19.7"
+
+["1.21.11"]
+java = 21
+
+[fabric."1.21.11"]
+deps.fabric_api = "0.141.4+1.21.11"
+mod.mc_compat = "1.21.11"
+deps.fabric_loader = "0.18.4"
+deps.modmenu = "17.0.1"
+
+[neoforge."1.21.11"]
+mod.mc_compat = "[1.21.11, 1.21.12)"
+deps.neoforge = "21.11.48"
+
+["26.1.2"]
+java = 25
+
+[fabric."26.1.2"]
+deps.fabric_api = "0.145.1+26.1"
+mod.mc_compat = ">=26.1 <26.2"
+deps.fabric_loader = "0.19.3"
+deps.modmenu = "18.0.2"
+
+[neoforge."26.1.2"]
+mod.mc_compat = "[26.1, 26.2)"
+deps.neoforge = "26.1.2.130"
+
+["26.2"]
+java = 25
+
+[fabric."26.2"]
+deps.fabric_api = "0.152.1+26.2"
+mod.mc_compat = ">=26.2 <26.3"
+deps.fabric_loader = "0.19.3"
+deps.modmenu = "20.0.3"
+
+[neoforge."26.2"]
+mod.mc_compat = "[26.2, 26.3)"
+deps.neoforge = "26.2.0.95"
+
+["26.3"]
+java = 25
+
+[fabric."26.3"]
+deps.fabric_api = "0.160.5+26.3"
+mod.mc_compat = ">=26.3 <26.4"
+deps.fabric_loader = "0.19.5"
+deps.modmenu = "21.0.0"
+
+[neoforge."26.3"]
+mod.mc_compat = "[26.3, 26.4)"
+deps.neoforge = "26.3.0.119"
+
+["26.4"]
+java = 25
+
+[fabric."26.4"]
+deps.fabric_api = "0.169.3+26.4"
+mod.mc_compat = ">=26.4 <26.5"
+deps.fabric_loader = "0.20.1"
+deps.modmenu = "22.0.0-rc.1"
+
+[neoforge."26.4"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.neoforge = "26.4.0.34-beta"

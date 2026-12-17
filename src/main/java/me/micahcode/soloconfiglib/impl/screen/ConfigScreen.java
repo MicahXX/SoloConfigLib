@@ -102,12 +102,18 @@ public final class ConfigScreen extends Screen implements ControlContext {
     }
 
     @Override
+    //? if >=26.4 {
     public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+    //?} elif >=26.1 {
+    /*public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    *///?} else {
+    /*public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    *///?}
         theme = config.theme();
         Draw d = new Draw(g, font, theme);
         layout();
-        int mouseX = g.mouseX();
-        int mouseY = g.mouseY();
         int mx = popup == null ? mouseX : OFFSCREEN;
         int my = popup == null ? mouseY : OFFSCREEN;
 

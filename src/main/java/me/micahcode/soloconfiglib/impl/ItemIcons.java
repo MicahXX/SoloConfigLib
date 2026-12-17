@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if >=26.1
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -22,7 +23,12 @@ public final class ItemIcons {
     }
 
     public static boolean stacksReady() {
+        //? if >=26.1 {
         return Items.STONE.builtInRegistryHolder().areComponentsBound();
+        //?} else {
+        /*// items carry their components from the start before 26.1
+        return true;
+        *///?}
     }
 
     public static void drawFlat(Draw d, Item item, int x, int y) {
@@ -35,7 +41,11 @@ public final class ItemIcons {
     }
 
     private static TextureAtlasSprite sprite(Draw d, Identifier atlas, Identifier texture) {
+        //? if >=26.1 {
         TextureAtlasSprite sprite = d.graphics().getSprite(new SpriteId(atlas, texture));
+        //?} else {
+        /*TextureAtlasSprite sprite = d.graphics().getSprite(new net.minecraft.client.resources.model.Material(atlas, texture));
+        *///?}
         return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation()) ? null : sprite;
     }
 }

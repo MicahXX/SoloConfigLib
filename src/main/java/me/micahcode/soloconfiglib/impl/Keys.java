@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 import org.jetbrains.annotations.ApiStatus;
 
-/** Key codes in one place, since 26.4 moved from GLFW key codes to SDL scancodes. */
+/** Key codes in one place, since 26.3 moved from GLFW key codes to SDL scancodes. */
 @ApiStatus.Internal
 public final class Keys {
     public static final int ENTER = InputConstants.KEY_RETURN;
@@ -32,6 +32,11 @@ public final class Keys {
 
     /** Ctrl + letter, following the keyboard layout. */
     public static boolean isShortcut(KeyEvent event, char letter) {
+        //? if >=26.3 {
         return event.hasControlDown() && event.shortcutKey() == Character.toLowerCase(letter);
+        //?} else {
+        /*// GLFW letter keys are their upper case character
+        return event.hasControlDown() && event.key() == Character.toUpperCase(letter);
+        *///?}
     }
 }

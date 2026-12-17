@@ -25,9 +25,9 @@
     "soloconfiglib.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "${minecraft_range}",
-    "java": ">=${java_version}"
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}"
   },
   "suggests": {
     "modmenu": "*"
