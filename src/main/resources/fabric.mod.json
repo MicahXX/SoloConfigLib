@@ -3,23 +3,33 @@
   "id": "soloconfiglib",
   "version": "${version}",
   "name": "SoloConfigLib",
-  "description": "",
-  "authors": [],
-  "contact": {},
+  "description": "A config library with screens that feel like part of Minecraft: tabs, search, undo, live previews and sounds.",
+  "authors": [
+    "micahcode"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/scl"
+  },
   "license": "MIT",
   "icon": "assets/soloconfiglib/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "me.micahcode.soloconfiglib.client.SoloConfigLibClientClient"
+      "me.micahcode.soloconfiglib.impl.SoloConfigLibClient"
     ],
-    "main": [
-      "me.micahcode.soloconfiglib.SoloConfigLibClient"
+    "modmenu": [
+      "me.micahcode.soloconfiglib.impl.ModMenuIntegration"
     ]
   },
+  "mixins": [
+    "soloconfiglib.mixins.json"
+  ],
   "depends": {
-    "fabricloader": ">=${loader_version}",
-    "fabric-api": "*",
-    "minecraft": "${minecraft_version}"
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_range}",
+    "java": ">=${java_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
