@@ -5,10 +5,10 @@ import me.micahcode.soloconfiglib.api.gui.Widget;
 import me.micahcode.soloconfiglib.impl.ConfigFile;
 import me.micahcode.soloconfiglib.impl.EditSession;
 import me.micahcode.soloconfiglib.impl.Lang;
+import me.micahcode.soloconfiglib.impl.Platform;
 import me.micahcode.soloconfiglib.impl.LibSettings;
 import me.micahcode.soloconfiglib.impl.Registry;
 import me.micahcode.soloconfiglib.impl.screen.ConfigScreen;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -198,8 +198,7 @@ public final class SoloConfig implements EntryContainer {
 
     public Component title() {
         if (title != null) return title;
-        String fallback = FabricLoader.getInstance().getModContainer(id)
-                .map(mod -> mod.getMetadata().getName()).orElse(Lang.humanize(id));
+        String fallback = Platform.modName(id).orElse(Lang.humanize(id));
         return Lang.text(id + ".config.title", fallback);
     }
 
@@ -231,7 +230,7 @@ public final class SoloConfig implements EntryContainer {
     }
 
     public @Nullable Path file() {
-        return saver != null ? null : FabricLoader.getInstance().getConfigDir().resolve(fileName);
+        return saver != null ? null : Platform.configDir().resolve(fileName);
     }
 
     public @Nullable Widget card() {

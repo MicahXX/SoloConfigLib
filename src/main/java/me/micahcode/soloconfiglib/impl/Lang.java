@@ -3,7 +3,6 @@ package me.micahcode.soloconfiglib.impl;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import me.micahcode.soloconfiglib.api.SoloConfig;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
@@ -16,7 +15,7 @@ import java.util.Map;
 @ApiStatus.Internal
 public final class Lang {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final boolean DEV = FabricLoader.getInstance().isDevelopmentEnvironment();
+    private static final boolean DEV = Platform.isDevelopment();
     private static final Map<String, String> MISSING = new LinkedHashMap<>();
     private static int reported;
 

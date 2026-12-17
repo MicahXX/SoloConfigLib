@@ -29,6 +29,7 @@ public final class Registry {
             }
             CONFIGS.add(config);
         }
+        Platform.offerScreen(config);
     }
 
     public static List<SoloConfig> all() {

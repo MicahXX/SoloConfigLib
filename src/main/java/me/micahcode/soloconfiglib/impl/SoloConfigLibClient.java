@@ -1,11 +1,10 @@
 package me.micahcode.soloconfiglib.impl;
 
+//? if fabric {
 import me.micahcode.soloconfiglib.api.SoloConfig;
-import me.micahcode.soloconfiglib.impl.screen.ConfigScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
-import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
@@ -33,10 +32,5 @@ public final class SoloConfigLibClient implements ClientModInitializer {
             }
         }
     }
-
-    public static void endTick(Minecraft minecraft) {
-        Registry.flush();
-        Toasts.show(minecraft);
-        if (minecraft.gui.screen() instanceof ConfigScreen) Lang.reportMissing();
-    }
 }
+//?}

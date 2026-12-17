@@ -14,7 +14,6 @@ import me.micahcode.soloconfiglib.api.Category;
 import me.micahcode.soloconfiglib.api.Entry;
 import me.micahcode.soloconfiglib.api.Group;
 import me.micahcode.soloconfiglib.api.SoloConfig;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -110,7 +109,7 @@ public final class ConfigFile {
     private static JsonObject readLegacy(SoloConfig config) throws IOException {
         String legacy = config.legacyFileName();
         if (legacy == null) return null;
-        Path old = FabricLoader.getInstance().getConfigDir().resolve(legacy);
+        Path old = Platform.configDir().resolve(legacy);
         if (!Files.exists(old)) return null;
         JsonObject root = parse(Files.readString(old, StandardCharsets.UTF_8));
         // imported files start at version 0

@@ -1,5 +1,6 @@
 package me.micahcode.soloconfiglib.impl;
 
+//? if fabric {
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.micahcode.soloconfiglib.api.SoloConfig;
@@ -28,3 +29,4 @@ public final class ModMenuIntegration implements ModMenuApi {
         return factories;
     }
 }
+//?}
