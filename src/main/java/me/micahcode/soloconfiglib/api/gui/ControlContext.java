@@ -5,8 +5,11 @@ import me.micahcode.soloconfiglib.api.SoloConfig;
 import me.micahcode.soloconfiglib.api.Theme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 public interface ControlContext {
@@ -34,6 +37,12 @@ public interface ControlContext {
     void pickColor(Rect anchor, Component title, int argb, boolean alpha, List<Integer> presets, IntConsumer onChange);
 
     void confirm(Component title, Component message, Component confirmLabel, Runnable onConfirm);
+
+    /**
+     * Asks for a line of text, like a name for a preset. {@code problem} gets the trimmed text and
+     * returns why it can't be used, or null when it's fine. onDone gets the trimmed text.
+     */
+    void prompt(Component title, String initial, Function<String, @Nullable Component> problem, Consumer<String> onDone);
 
     /** null clears the focus. */
     void focus(Control control);

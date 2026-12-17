@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 /**
@@ -620,6 +622,11 @@ public final class ConfigScreen extends Screen implements ControlContext {
                 new ConfirmPopup.Choice(Component.translatable("gui.cancel"), () -> {
                 }),
                 new ConfirmPopup.Choice(confirmLabel, onConfirm)), width, height));
+    }
+
+    @Override
+    public void prompt(Component title, String initial, Function<String, @Nullable Component> problem, Consumer<String> onDone) {
+        openPopup(new PromptPopup(title, initial, problem, onDone, width, height));
     }
 
     @Override
