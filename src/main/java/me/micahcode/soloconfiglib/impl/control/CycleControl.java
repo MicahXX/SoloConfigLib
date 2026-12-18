@@ -6,6 +6,7 @@ import me.micahcode.soloconfiglib.api.gui.ControlContext;
 import me.micahcode.soloconfiglib.api.gui.Draw;
 import me.micahcode.soloconfiglib.api.gui.Sounds;
 import me.micahcode.soloconfiglib.api.option.ChoiceOption;
+import me.micahcode.soloconfiglib.impl.Keys;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
@@ -28,7 +29,8 @@ public final class CycleControl<T> extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return event.button() <= 1 && adjust(event.isRightMouse() ? -1 : 1);
+        if (Keys.isRightClick(event)) return adjust(-1);
+        return Keys.isLeftClick(event) && adjust(1);
     }
 
     @Override

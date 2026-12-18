@@ -7,6 +7,7 @@ import me.micahcode.soloconfiglib.api.gui.ControlContext;
 import me.micahcode.soloconfiglib.api.gui.Draw;
 import me.micahcode.soloconfiglib.api.gui.Sounds;
 import me.micahcode.soloconfiglib.api.option.ChoiceOption;
+import me.micahcode.soloconfiglib.impl.Keys;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
@@ -32,8 +33,8 @@ public final class DropdownControl<T> extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.isRightMouse()) return adjust(-1);
-        return event.button() == 0 && activate();
+        if (Keys.isRightClick(event)) return adjust(-1);
+        return Keys.isLeftClick(event) && activate();
     }
 
     @Override

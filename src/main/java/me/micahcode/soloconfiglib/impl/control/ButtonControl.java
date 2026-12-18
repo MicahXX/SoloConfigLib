@@ -6,6 +6,7 @@ import me.micahcode.soloconfiglib.api.gui.ControlContext;
 import me.micahcode.soloconfiglib.api.gui.Draw;
 import me.micahcode.soloconfiglib.api.gui.Sounds;
 import me.micahcode.soloconfiglib.api.option.ButtonEntry;
+import me.micahcode.soloconfiglib.impl.Keys;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
@@ -39,7 +40,7 @@ public final class ButtonControl extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return event.button() == 0 && activate();
+        return Keys.isLeftClick(event) && activate();
     }
 
     @Override

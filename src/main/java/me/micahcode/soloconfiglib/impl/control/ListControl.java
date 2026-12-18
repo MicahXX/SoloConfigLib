@@ -121,7 +121,7 @@ public final class ListControl<T> extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) return false;
+        if (!Keys.isLeftClick(event)) return false;
         double x = event.x();
         double y = event.y();
         // finish the open edit first, the buttons below change which line is which

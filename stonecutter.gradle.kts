@@ -19,7 +19,6 @@ stonecutter parameters {
         string(current.parsed < "26.4") {
             replace("import net.minecraft.client.gui.GuiPipeline;", "import net.minecraft.client.renderer.RenderPipelines;")
             replace("GuiPipeline.TEXTURED", "RenderPipelines.GUI_TEXTURED")
-            replace("event.isRightMouse()", "(event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT)")
         }
 
         // 26.2 moved the open screen and toasts from Minecraft to Gui

@@ -163,7 +163,7 @@ public final class ModPickerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) return false;
+        if (!Keys.isLeftClick(event)) return false;
         double mx = event.x();
         double my = event.y();
         if (scrollDrag.start(track(), view.height(), contentHeight(), scroll, mx, my)) {

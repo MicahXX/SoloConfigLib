@@ -2,9 +2,10 @@ package me.micahcode.soloconfiglib.impl;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.ApiStatus;
 
-/** Key codes in one place, since 26.3 moved from GLFW key codes to SDL scancodes. */
+/** Key codes and mouse buttons in one place, since 26.3 moved from GLFW to SDL and changed both. */
 @ApiStatus.Internal
 public final class Keys {
     public static final int ENTER = InputConstants.KEY_RETURN;
@@ -28,6 +29,14 @@ public final class Keys {
 
     public static boolean isEnter(KeyEvent event) {
         return event.key() == ENTER || event.key() == NUMPAD_ENTER;
+    }
+
+    public static boolean isLeftClick(MouseButtonEvent event) {
+        return event.button() == InputConstants.MOUSE_BUTTON_LEFT;
+    }
+
+    public static boolean isRightClick(MouseButtonEvent event) {
+        return event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
     /** Ctrl + letter, following the keyboard layout. */

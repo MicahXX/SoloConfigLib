@@ -56,7 +56,7 @@ abstract class FieldControl extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) return false;
+        if (!Keys.isLeftClick(event)) return false;
         boolean wasFocused = context.isFocused(this);
         context.focus(this);
         input.click(context.font(), event.x(), area.x() + 4, wasFocused && event.hasShiftDown());

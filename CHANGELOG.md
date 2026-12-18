@@ -1,5 +1,1 @@
-- Settings button on the title and pause screens, with a list when more than one mod uses SCL
-- Shows the logo of each mod
-- Quieter sounds
-- Fixed saving configs, lists and the settings screen
-- Separate files for Quilt
+- Fixed buttons not reacting to clicks on 26.3 and 26.4

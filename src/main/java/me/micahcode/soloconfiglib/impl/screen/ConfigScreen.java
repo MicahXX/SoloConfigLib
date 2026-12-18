@@ -263,7 +263,7 @@ public final class ConfigScreen extends Screen implements ControlContext {
         }
         if (focused != null && !focused.area().contains(mx, my)) focus(null);
         // other buttons are only for controls, like going back through choices
-        if (event.button() != 0) {
+        if (!Keys.isLeftClick(event)) {
             EntryList.Row row = list.rowAt(mx, my);
             return row != null && row.enabled() && row.controlRect().contains(mx, my) && row.control().mouseClicked(event, doubleClick);
         }

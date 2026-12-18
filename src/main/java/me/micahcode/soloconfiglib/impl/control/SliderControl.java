@@ -53,7 +53,7 @@ public final class SliderControl<N extends Number & Comparable<N>> extends Contr
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0) return false;
+        if (!Keys.isLeftClick(event)) return false;
         if (typing) {
             input.click(context.font(), event.x(), area.x() + 4, event.hasShiftDown());
             if (doubleClick) input.selectAll();
