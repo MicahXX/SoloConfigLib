@@ -3,7 +3,7 @@ mod.name = "SoloConfigLib"
 mod.version = "1.1"
 mod.curseforge_id = "1881965"
 # the 8 character project id
-mod.modrinth_id = ""
+mod.modrinth_id = "BOd5ZP6C"
 
 # lowest fabric loader the lib accepts, quilt reports 0.19.5 on 26.4
 mod.fabric_loader_min = "0.16.0"
