@@ -43,7 +43,7 @@ final class MenuIconButton extends Button {
     *///?}
 
     private void icon(GuiGraphicsExtractor g) {
-        int size = logo != null ? 16 : 15;
+        int size = 16;
         int x = getX() + getWidth() / 2 - size / 2;
         int y = getY() + getHeight() / 2 - size / 2;
         if (logo != null) {
