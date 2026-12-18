@@ -1,7 +1,10 @@
+import me.modmuss50.mpp.PublishModTask
+
 plugins {
     // applies the remapping loom on obfuscated versions and the plain one on 26.1+
     id("dev.kikugie.loom-back-compat")
     `maven-publish`
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
@@ -79,14 +82,67 @@ publishing {
     }
 }
 
+val modJar = tasks.named<AbstractArchiveTask>(if (sc.current.parsed < "26.1") "remapJar" else "jar")
+
 // quilt loads the fabric jar as it is, this only gives it its own file. It doesn't run on 26.4 yet
-if (sc.current.parsed < "26.4") {
-    val quiltJar = tasks.register<Zip>("quiltJar") {
-        val modJar = tasks.named<AbstractArchiveTask>(if (sc.current.parsed < "26.1") "remapJar" else "jar")
-        from(zipTree(modJar.flatMap { it.archiveFile }))
-        archiveBaseName = "soloconfiglib-quilt"
-        archiveExtension = "jar"
-        destinationDirectory = layout.buildDirectory.dir("libs")
+val quiltJar = if (sc.current.parsed < "26.4") tasks.register<Zip>("quiltJar") {
+    from(zipTree(modJar.flatMap { it.archiveFile }))
+    archiveBaseName = "soloconfiglib-quilt"
+    archiveExtension = "jar"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+} else null
+if (quiltJar != null) tasks.assemble { dependsOn(quiltJar) }
+
+// publish.bat uploads with this, without -Pupload it's only a test run
+publishMods {
+    dryRun = !providers.gradleProperty("upload").isPresent
+    type = STABLE
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+
+    fun publishJar(loader: String, jar: TaskProvider<out AbstractArchiveTask>) {
+        val gameVersions = sc.properties["mod.game_versions"].split(",")
+
+        curseforge("curseforge$loader") {
+            file = jar.flatMap { it.archiveFile }
+            version = jar.flatMap { it.archiveVersion }
+            displayName = jar.flatMap { it.archiveFileName }
+            modLoaders.add(loader)
+            projectId = sc.properties["mod.curseforge_id"]
+            accessToken = providers.gradleProperty("curseforge_token")
+            minecraftVersions.addAll(gameVersions)
+            javaVersions.add(JavaVersion.toVersion(javaVersion))
+            client = true
+            optional("modmenu")
+        }
+        modrinth("modrinth$loader") {
+            file = jar.flatMap { it.archiveFile }
+            version = jar.flatMap { it.archiveVersion }
+            displayName = version.map { "SoloConfigLib $it $loader" }
+            modLoaders.add(loader)
+            projectId = sc.properties["mod.modrinth_id"]
+            accessToken = providers.gradleProperty("modrinth_token")
+            minecraftVersions.addAll(gameVersions)
+            environment = CLIENT_ONLY
+            optional("modmenu")
+        }
     }
-    tasks.assemble { dependsOn(quiltJar) }
+
+    if (quiltJar != null) publishJar("Quilt", quiltJar)
+    publishJar("Fabric", modJar)
+}
+
+tasks.withType<PublishModTask>().configureEach {
+    doLast {
+        logger.quiet("${if (dryRun.get()) "Ready" else "Uploaded"}: ${platform.file.get().asFile.name} (${platform.name})")
+    }
+}
+
+for (site in listOf("Curseforge", "Modrinth")) {
+    tasks.register("publish$site") { dependsOn(tasks.withType<PublishModTask>().matching { it.name.startsWith("publish$site") }) }
+}
+
+// fabric goes last, curseforge offers the newest file as the main download
+tasks.named("publishCurseforgeFabric") {
+    if (quiltJar != null) mustRunAfter("publishCurseforgeQuilt")
+    mustRunAfter(":${sc.current.version}-neoforge:publishCurseforgeNeoForge")
 }
