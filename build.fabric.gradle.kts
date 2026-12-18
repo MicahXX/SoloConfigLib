@@ -97,15 +97,17 @@ if (quiltJar != null) tasks.assemble { dependsOn(quiltJar) }
 publishMods {
     dryRun = !providers.gradleProperty("upload").isPresent
     type = STABLE
-    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 
     fun publishJar(loader: String, jar: TaskProvider<out AbstractArchiveTask>) {
         val gameVersions = sc.properties["mod.game_versions"].split(",")
+        // only the newest fabric file gets the changelog
+        val text = if (loader == "Fabric" && sc.versions.all { sc.current.parsed >= it.version }) rootProject.file("CHANGELOG.md").readText() else ""
 
         curseforge("curseforge$loader") {
             file = jar.flatMap { it.archiveFile }
             version = jar.flatMap { it.archiveVersion }
             displayName = jar.flatMap { it.archiveFileName }
+            changelog = text
             modLoaders.add(loader)
             projectId = sc.properties["mod.curseforge_id"]
             accessToken = providers.gradleProperty("curseforge_token")
@@ -118,6 +120,7 @@ publishMods {
             file = jar.flatMap { it.archiveFile }
             version = jar.flatMap { it.archiveVersion }
             displayName = version.map { "SoloConfigLib $it $loader" }
+            changelog = text
             modLoaders.add(loader)
             projectId = sc.properties["mod.modrinth_id"]
             accessToken = providers.gradleProperty("modrinth_token")

@@ -42,7 +42,7 @@ echo.
 type CHANGELOG.md
 echo.
 set "answer="
-set /p "answer=Upload %what% with this changelog? Type yes: "
+set /p "answer=Upload %what%? Only the newest Fabric file gets this changelog. Type yes: "
 if /i not "!answer!"=="yes" (echo Nothing was uploaded. & exit /b 1)
 
 call .\gradlew.bat --console=plain -q %tasks% -Pupload || (echo The upload stopped. All files listed as Uploaded are already online, add the missing ones by hand. & exit /b 1)

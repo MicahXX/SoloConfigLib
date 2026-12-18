@@ -78,7 +78,8 @@ publishing {
 publishMods {
     dryRun = !providers.gradleProperty("upload").isPresent
     type = STABLE
-    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+    // only the newest fabric file gets one
+    changelog = ""
 
     fun publishJar(loader: String, jar: TaskProvider<out AbstractArchiveTask>) {
         val gameVersions = sc.properties["mod.game_versions"].split(",")
