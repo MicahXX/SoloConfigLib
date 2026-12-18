@@ -1,5 +1,7 @@
 package me.micahcode.soloconfiglib.api.option;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -59,12 +61,30 @@ public final class ColorOption extends AbstractOption<Integer, ColorOption> {
 
     @Override
     public Component format(Integer value) {
-        return Component.literal(toHex(normalize(value)));
+        return Component.literal(text(value));
     }
 
     @Override
     public String toText(Integer value) {
-        return toHex(normalize(value));
+        return text(value);
+    }
+
+    /** Always 8 digits with alpha, so a see-through color can't be mistaken for a solid one. */
+    @Override
+    public JsonElement encode(Integer value) {
+        return new JsonPrimitive(text(value));
+    }
+
+    /** "#RRGGBB" typed for a color with alpha means a solid one. */
+    @Override
+    public DataResult<Integer> decode(JsonElement json) {
+        DataResult<Integer> result = super.decode(json);
+        boolean solid = alpha && json.isJsonPrimitive() && json.getAsString().strip().matches("(?:#|0[xX])?[0-9A-Fa-f]{6}");
+        return solid ? result.map(value -> value | 0xFF000000) : result;
+    }
+
+    private String text(Integer value) {
+        return alpha ? String.format(Locale.ROOT, "#%08X", value) : toHex(normalize(value));
     }
 
     @Override

@@ -109,14 +109,15 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
 
     @Override
     public boolean isDefault() {
-        return customDefault != null ? customDefault.test(pending) : Objects.equals(pending, defaultValue);
+        if (customDefault != null) return customDefault.test(pending);
+        return Objects.equals(pending, defaultValue) || Objects.equals(pending, normalize(defaultValue));
     }
 
     @Override
     public void set(T newValue) {
         SoloConfig config = Objects.requireNonNull(config(), "Option '" + id() + "' is not in a config yet");
         config.ensureLoaded();
-        T clean = normalize(newValue);
+        T clean = clean(newValue);
         T old = get();
         boolean draftClean = Objects.equals(pending, value);
         value = clean;
@@ -129,7 +130,7 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
 
     /** Sets the on-screen value, it only sticks once the player saves. */
     public void setPending(T newValue) {
-        T clean = normalize(newValue);
+        T clean = clean(newValue);
         T old = pending;
         if (Objects.equals(old, clean)) return;
         pending = clean;
@@ -151,6 +152,11 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
         return value;
     }
 
+    // a default between two steps has to survive, otherwise reset could never reach it
+    private T clean(T value) {
+        return Objects.equals(value, defaultValue) ? value : normalize(value);
+    }
+
     public Component format(T value) {
         return Component.literal(String.valueOf(value));
     }
@@ -162,7 +168,7 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
 
     public Optional<T> fromText(String text) {
         try {
-            return decode(JsonParser.parseString(text.strip())).result().map(this::normalize);
+            return decode(JsonParser.parseString(text.strip())).result().map(this::clean);
         } catch (RuntimeException e) {
             return Optional.empty();
         }
@@ -206,7 +212,7 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
     /** Loads from the file without running listeners. */
     @ApiStatus.Internal
     public void loadValue(T loaded) {
-        value = normalize(loaded);
+        value = clean(loaded);
         pending = value;
         if (setter != null) setter.accept(value);
     }
@@ -215,7 +221,7 @@ public abstract class AbstractOption<T, S extends AbstractOption<T, S>> extends 
     @ApiStatus.Internal
     public void beginEdit(boolean keepDraft) {
         T before = value;
-        if (getter != null) value = normalize(getter.get());
+        if (getter != null) value = clean(getter.get());
         if (!keepDraft || Objects.equals(pending, before)) pending = value;
     }
 

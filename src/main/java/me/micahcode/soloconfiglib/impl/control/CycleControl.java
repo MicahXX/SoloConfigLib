@@ -28,7 +28,7 @@ public final class CycleControl<T> extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return adjust(event.isRightMouse() ? -1 : 1);
+        return event.button() <= 1 && adjust(event.isRightMouse() ? -1 : 1);
     }
 
     @Override

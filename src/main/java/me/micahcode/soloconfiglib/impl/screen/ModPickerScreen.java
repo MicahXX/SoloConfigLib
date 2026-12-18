@@ -40,6 +40,7 @@ public final class ModPickerScreen extends Screen {
     private final Anim libHover = new Anim(0);
     private final Anim doneHover = new Anim(0);
     private final Anim scrollHover = new Anim(0);
+    private final ScrollDrag scrollDrag = new ScrollDrag();
     private Theme theme = Theme.VANILLA;
     private double scroll;
     private int selected = -1;
@@ -121,13 +122,17 @@ public final class ModPickerScreen extends Screen {
         }
         d.endClip();
 
-        Rect track = new Rect(view.right() - 6, view.y(), 6, view.height());
-        double overTrack = scrollHover.approach(track.contains(mouseX, mouseY) ? 1 : 0, 30);
+        Rect track = track();
+        double overTrack = scrollHover.approach(scrollDrag.active() || track.contains(mouseX, mouseY) ? 1 : 0, 30);
         d.scrollbar(track, view.height(), contentHeight(), scroll, overTrack);
 
         d.button(libButton, Component.translatable("soloconfiglib.picker.libSettings"),
                 libHover.approach(libButton.contains(mouseX, mouseY) ? 1 : 0, 45), true);
         d.button(doneButton, CommonComponents.GUI_DONE, doneHover.approach(doneButton.contains(mouseX, mouseY) ? 1 : 0, 45), true);
+    }
+
+    private Rect track() {
+        return new Rect(view.right() - 6, view.y(), 6, view.height());
     }
 
     private void drawRow(Draw d, SoloConfig config, Rect r, double hover) {
@@ -161,6 +166,10 @@ public final class ModPickerScreen extends Screen {
         if (event.button() != 0) return false;
         double mx = event.x();
         double my = event.y();
+        if (scrollDrag.start(track(), view.height(), contentHeight(), scroll, mx, my)) {
+            scroll = scrollDrag.scrollAt(my);
+            return true;
+        }
         int index = rowAt(mx, my);
         if (index >= 0) {
             openConfig(index);
@@ -177,6 +186,18 @@ public final class ModPickerScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (scrollDrag.active()) scroll = scrollDrag.scrollAt(event.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        scrollDrag.stop();
+        return true;
     }
 
     @Override

@@ -68,6 +68,8 @@ public final class ConfigScreen extends Screen implements ControlContext {
     private final Anim searchHover = new Anim(0);
     private final long openedAt = System.nanoTime();
     private Category open;
+    private final Map<AbstractOption<?, ?>, Object> draft = new IdentityHashMap<>();
+    private boolean selectingSearch;
     private Popup popup;
     private long popupOpenedAt;
     private Control focused;
@@ -83,7 +85,6 @@ public final class ConfigScreen extends Screen implements ControlContext {
         super(config.title());
         this.config = config;
         this.parent = parent;
-        if (config.categories().isEmpty()) config.category("general");
         this.open = config.categories().getFirst();
         // an unsaved edit left by another screen of the same config is dropped
         for (AbstractOption<?, ?> option : config.options()) option.beginEdit(false);
@@ -93,6 +94,12 @@ public final class ConfigScreen extends Screen implements ControlContext {
 
     private Control control(Entry<?> entry) {
         return controls.computeIfAbsent(entry, e -> e.createControl(this));
+    }
+
+    @Override
+    protected void init() {
+        // a dropdown hangs on a control that just moved
+        if (popup != null && !popup.modal()) closePopup(popup);
     }
 
     @Override
@@ -192,17 +199,18 @@ public final class ConfigScreen extends Screen implements ControlContext {
         if (query.isEmpty()) {
             for (Group group : open.groups()) {
                 if (group.entries().isEmpty()) continue;
-                sections.add(new EntryList.Section(group, group.isUntitled() ? null : group.name(), group.entries()));
+                sections.add(new EntryList.Section(group, group.isUntitled() ? null : group.name(), group.entries(), !group.isUntitled()));
             }
             return sections;
         }
         for (Category category : config.categories()) {
             for (Group group : category.groups()) {
                 boolean groupMatches = !group.isUntitled() && matches(group.name(), query);
-                List<Entry<?>> entries = group.entries().stream().filter(entry -> groupMatches || matches(entry, query)).toList();
+                List<Entry<?>> entries = group.entries().stream()
+                        .filter(entry -> entry.isVisible() && (groupMatches || matches(entry, query))).toList();
                 if (entries.isEmpty()) continue;
                 Component title = group.isUntitled() ? category.name() : group.name();
-                sections.add(new EntryList.Section(group, title, entries));
+                sections.add(new EntryList.Section(group, title, entries, false));
             }
         }
         return sections;
@@ -254,6 +262,11 @@ public final class ConfigScreen extends Screen implements ControlContext {
             return true;
         }
         if (focused != null && !focused.area().contains(mx, my)) focus(null);
+        // other buttons are only for controls, like going back through choices
+        if (event.button() != 0) {
+            EntryList.Row row = list.rowAt(mx, my);
+            return row != null && row.enabled() && row.controlRect().contains(mx, my) && row.control().mouseClicked(event, doubleClick);
+        }
 
         Rect searchRect = details.searchRect();
         if (searchRect.contains(mx, my)) {
@@ -261,6 +274,7 @@ public final class ConfigScreen extends Screen implements ControlContext {
             searchFocused = true;
             search.click(font, mx, searchRect.x() + SEARCH_TEXT_X, false);
             if (doubleClick) search.selectAll();
+            selectingSearch = !doubleClick;
             return true;
         }
         searchFocused = false;
@@ -282,8 +296,10 @@ public final class ConfigScreen extends Screen implements ControlContext {
             }
             case RESET -> {
                 Sounds.reset();
-                session.batch(() -> open.entries().forEach(entry -> {
-                    if (entry instanceof AbstractOption<?, ?> option && entry.isEnabled()) option.resetPending();
+                // picked first, resetting one option can gray out others
+                List<Entry<?>> enabled = open.entries().filter(Entry::isEnabled).toList();
+                session.batch(() -> enabled.forEach(entry -> {
+                    if (entry instanceof AbstractOption<?, ?> option) option.resetPending();
                 }));
                 return true;
             }
@@ -313,6 +329,12 @@ public final class ConfigScreen extends Screen implements ControlContext {
             return true;
         }
 
+        if (list.startScrollbar(mx, my)) return true;
+        if (list.toggleHeadingAt(mx, my)) {
+            Sounds.click();
+            return true;
+        }
+
         EntryList.Row row = list.rowAt(mx, my);
         if (row != null) {
             list.select(null);
@@ -338,6 +360,8 @@ public final class ConfigScreen extends Screen implements ControlContext {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (popup != null) popup.mouseDragged(event);
         else if (dragging != null) dragging.mouseDragged(event);
+        else if (selectingSearch) search.drag(font, event.x(), details.searchRect().x() + SEARCH_TEXT_X);
+        else list.dragScrollbar(event.y());
         return true;
     }
 
@@ -348,6 +372,8 @@ public final class ConfigScreen extends Screen implements ControlContext {
             dragging.mouseReleased(event);
             dragging = null;
         }
+        selectingSearch = false;
+        list.stopScrollbar();
         session.seal();
         return true;
     }
@@ -360,6 +386,7 @@ public final class ConfigScreen extends Screen implements ControlContext {
         }
         if (tabs.scroll(mouseX, mouseY, vertical != 0 ? vertical : -horizontal)) return true;
         if (contentRect.contains(mouseX, mouseY)) list.scrollBy(vertical);
+        else details.scroll(mouseX, mouseY, vertical);
         return true;
     }
 
@@ -372,11 +399,9 @@ public final class ConfigScreen extends Screen implements ControlContext {
         }
         if (focused != null) {
             if (focused.keyPressed(event)) return true;
-            if (event.isEscape() || event.key() == Keys.TAB) {
-                focus(null);
-                return true;
-            }
-            return true;
+            boolean shortcut = Keys.isShortcut(event, 's') || Keys.isShortcut(event, 'z') || Keys.isShortcut(event, 'y');
+            if (shortcut || event.isEscape() || event.key() == Keys.TAB) focus(null);
+            if (!shortcut) return true;
         }
         if (searchFocused) {
             if (event.isEscape()) {
@@ -391,6 +416,8 @@ public final class ConfigScreen extends Screen implements ControlContext {
                 return true;
             }
             if (search.keyPressed(event)) return true;
+            // it's a letter here, not a press of the selected setting
+            if (event.key() == Keys.SPACE) return true;
         }
         if (Keys.isShortcut(event, 's')) {
             save();
@@ -543,7 +570,7 @@ public final class ConfigScreen extends Screen implements ControlContext {
                 new ConfirmPopup.Choice(Component.translatable("soloconfiglib.screen.saveAndClose"), () -> {
                     save();
                     close();
-                })), width, height));
+                })), width));
     }
 
     private void close() {
@@ -552,15 +579,21 @@ public final class ConfigScreen extends Screen implements ControlContext {
         minecraft.gui.setScreen(parent);
     }
 
-    /** Unsaved values never outlive the screen, however it was closed. */
+    /**
+     * Unsaved values never leak out of the screen, however it was closed. If a button only opened
+     * another screen on top they're kept for when the player comes back.
+     */
     @Override
     public void removed() {
         if (popup != null) popup.onClosed();
         popup = null;
         focus(null);
-        for (AbstractOption<?, ?> option : config.options()) option.discardPending();
+        for (AbstractOption<?, ?> option : config.options()) {
+            if (!closing && option.isUnsaved()) draft.put(option, option.pending());
+            option.discardPending();
+        }
         if (config.session() == session) config.setSession(null);
-        session.clear();
+        if (closing) session.clear();
     }
 
     @Override
@@ -568,6 +601,8 @@ public final class ConfigScreen extends Screen implements ControlContext {
         // coming back from a screen a button opened
         if (config.session() != session) {
             for (AbstractOption<?, ?> option : config.options()) option.beginEdit(false);
+            draft.forEach(AbstractOption::restorePending);
+            draft.clear();
             config.setSession(session);
         }
     }
@@ -632,12 +667,12 @@ public final class ConfigScreen extends Screen implements ControlContext {
         openPopup(new ConfirmPopup(font, title, message, List.of(
                 new ConfirmPopup.Choice(Component.translatable("gui.cancel"), () -> {
                 }),
-                new ConfirmPopup.Choice(confirmLabel, onConfirm)), width, height));
+                new ConfirmPopup.Choice(confirmLabel, onConfirm)), width));
     }
 
     @Override
     public void prompt(Component title, String initial, Function<String, @Nullable Component> problem, Consumer<String> onDone) {
-        openPopup(new PromptPopup(title, initial, problem, onDone, width, height));
+        openPopup(new PromptPopup(title, initial, problem, onDone, width));
     }
 
     @Override

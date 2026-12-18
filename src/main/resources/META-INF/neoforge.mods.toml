@@ -9,6 +9,7 @@ version = "${version}"
 displayName = "SoloConfigLib"
 displayURL = "https://modrinth.com/mod/scl"
 logoFile = "assets/soloconfiglib/icon.png"
+iconFile = "assets/soloconfiglib/icon.png"
 authors = "micahcode"
 description = '''A config library with screens that feel like part of Minecraft: tabs, search, undo, live previews and sounds.'''
 

@@ -20,7 +20,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -90,11 +90,13 @@ public final class ConfigFile {
             Files.writeString(temp, render(config), StandardCharsets.UTF_8);
             try {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
+            } catch (FileSystemException e) {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             SoloConfig.LOGGER.error("Could not save {}", file, e);
+            Toasts.queue(Component.translatable("soloconfiglib.toast.saveFailed.title", config.title()),
+                    Component.translatable("soloconfiglib.toast.saveFailed", file.getFileName().toString()));
         }
     }
 
@@ -119,11 +121,11 @@ public final class ConfigFile {
     }
 
     private static boolean migrate(SoloConfig config, Path file, JsonObject root) {
-        int fileVersion = root.has(VERSION_KEY) && root.get(VERSION_KEY).isJsonPrimitive()
-                ? root.get(VERSION_KEY).getAsInt() : config.version();
+        int fileVersion = fileVersion(root, config.version());
         if (fileVersion > config.version()) {
             SoloConfig.LOGGER.warn("{} was saved by a newer version of {} (format {} > {}); reading what fits",
                     file.getFileName(), config.id(), fileVersion, config.version());
+            backup(file, ".v" + fileVersion + ".bak");
             return false;
         }
         if (fileVersion == config.version()) return false;
@@ -141,6 +143,16 @@ public final class ConfigFile {
         return true;
     }
 
+    private static int fileVersion(JsonObject root, int fallback) {
+        JsonElement version = root.get(VERSION_KEY);
+        if (version == null || !version.isJsonPrimitive()) return fallback;
+        try {
+            return version.getAsInt();
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
     /** Values that don't fit fall back to the default. Returns true if the file should be rewritten. */
     private static boolean apply(SoloConfig config, JsonObject root, boolean asChange) {
         boolean incomplete = false;
@@ -152,6 +164,7 @@ public final class ConfigFile {
             }
             if (json == null) {
                 incomplete = true;
+                if (asChange) resetToDefault(option);
                 continue;
             }
             incomplete |= !applyOne(config, option, json, asChange);
@@ -159,8 +172,17 @@ public final class ConfigFile {
         return incomplete;
     }
 
+    private static <T> void resetToDefault(AbstractOption<T, ?> option) {
+        option.set(option.defaultValue());
+    }
+
     private static <T> boolean applyOne(SoloConfig config, AbstractOption<T, ?> option, JsonElement json, boolean asChange) {
-        DataResult<T> result = option.decode(json);
+        DataResult<T> result;
+        try {
+            result = option.decode(json);
+        } catch (RuntimeException e) {
+            result = DataResult.error(e::toString);
+        }
         if (result.result().isEmpty()) {
             String error = result.error().map(e -> e.message()).orElse("unknown");
             SoloConfig.LOGGER.warn("Setting '{}' in {} has an invalid value ({}): {}; using the default",

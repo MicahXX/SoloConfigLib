@@ -147,6 +147,10 @@ public final class NumberOption<N extends Number & Comparable<N>> extends Abstra
         boolean typedPercent = clean.endsWith("%");
         if (typedPercent) clean = clean.substring(0, clean.length() - 1).strip();
         try {
+            if ((Object) kind == Kind.LONG && clean.matches("[+-]?\\d{1,18}")) {
+                @SuppressWarnings("unchecked") N whole = (N) Long.valueOf(clean);
+                return Optional.of(normalize(whole));
+            }
             double value = Double.parseDouble(clean);
             if (percent) value /= 100;
             if (!Double.isFinite(value)) return Optional.empty();
@@ -157,12 +161,14 @@ public final class NumberOption<N extends Number & Comparable<N>> extends Abstra
     }
 
     public String editText(N value) {
-        return plain(percent ? value.doubleValue() * 100 : value.doubleValue());
+        return percent ? plain(value.doubleValue() * 100) : plain(value);
     }
 
     @Override
     protected N normalize(N value) {
         double v = value.doubleValue();
+        // a double can't hold every long, so whole numbers that fit stay untouched
+        if (kind.integral() && step == 1 && (min == null || v >= min && v <= max)) return value;
         if (!Double.isFinite(v)) return defaultValue();
         if (min != null) v = Math.clamp(v, min, max);
         if (step > 0) {
@@ -181,7 +187,7 @@ public final class NumberOption<N extends Number & Comparable<N>> extends Abstra
     public Component format(N value) {
         if (formatter != null) return formatter.apply(value);
         if (percent) return Component.literal(plain(value.doubleValue() * 100) + "%" + unit);
-        return Component.literal(plain(value.doubleValue()) + unit);
+        return Component.literal(plain(value) + unit);
     }
 
     @Override
@@ -194,6 +200,15 @@ public final class NumberOption<N extends Number & Comparable<N>> extends Abstra
     @Override
     public Control createControl(ControlContext context) {
         return isSlider() ? new SliderControl(context, this) : new NumberFieldControl(context, this);
+    }
+
+    private String plain(N value) {
+        if (kind.integral()) return String.valueOf(value.longValue());
+        // without a step every digit counts, 0.005 must not show as 0.01
+        if (step == 0 && !isSlider()) {
+            return new BigDecimal(value.toString()).setScale(6, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        }
+        return plain(value.doubleValue());
     }
 
     private String plain(double value) {

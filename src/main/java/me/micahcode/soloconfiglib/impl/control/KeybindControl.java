@@ -58,7 +58,7 @@ public final class KeybindControl extends Control {
             bind(InputConstants.Type.MOUSE.getOrCreate(event.button()));
             return false;
         }
-        return activate();
+        return event.button() == 0 && activate();
     }
 
     @Override

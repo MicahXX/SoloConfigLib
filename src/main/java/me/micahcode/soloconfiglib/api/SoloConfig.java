@@ -259,7 +259,7 @@ public final class SoloConfig implements EntryContainer {
             }
         }
         ConfigFile.reload(this);
-        loadListeners.forEach(Runnable::run);
+        runAll(loadListeners);
     }
 
     /** Usually not needed, saving happens on its own. */
@@ -267,17 +267,21 @@ public final class SoloConfig implements EntryContainer {
         ensureLoaded();
         dirty = false;
         if (saver != null) {
-            saver.run();
+            runAll(List.of(saver));
         } else {
             ConfigFile.write(this);
         }
-        saveListeners.forEach(listener -> {
+        runAll(saveListeners);
+    }
+
+    private void runAll(List<Runnable> listeners) {
+        for (Runnable listener : listeners) {
             try {
                 listener.run();
             } catch (RuntimeException e) {
-                LOGGER.error("A save listener of config '{}' failed", id, e);
+                LOGGER.error("A load or save listener of config '{}' failed", id, e);
             }
-        });
+        }
     }
 
     public void open() {
@@ -296,15 +300,17 @@ public final class SoloConfig implements EntryContainer {
         synchronized (this) {
             // a setter binding can read values while we're loading, don't load twice
             if (loaded || loading) return;
+            Registry.checkFile(this);
             loading = true;
             try {
+                if (categories.isEmpty()) categories.add(new Category(DEFAULT_CATEGORY, this));
                 if (saver == null) ConfigFile.read(this);
             } finally {
                 loading = false;
                 loaded = true;
             }
         }
-        loadListeners.forEach(Runnable::run);
+        runAll(loadListeners);
     }
 
     @ApiStatus.Internal

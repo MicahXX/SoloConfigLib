@@ -28,10 +28,10 @@ public final class ConfirmPopup extends Popup {
     private final Component message;
     private final List<Choice> choices;
     private final List<Anim> hover = new ArrayList<>();
-    private final Rect bounds;
+    private final int height;
     private final int width;
 
-    public ConfirmPopup(Font font, Component title, Component message, List<Choice> choices, int screenWidth, int screenHeight) {
+    public ConfirmPopup(Font font, Component title, Component message, List<Choice> choices, int screenWidth) {
         this.title = title;
         this.message = message;
         this.choices = choices;
@@ -39,17 +39,17 @@ public final class ConfirmPopup extends Popup {
         int buttons = choices.stream().mapToInt(choice -> Math.max(56, font.width(choice.label()) + 16) + 4).sum();
         this.width = Math.clamp(Math.max(buttons + 2 * PAD, font.width(title) + 2 * PAD), 180, Math.max(180, screenWidth - 20));
         int textHeight = font.split(message, width - 2 * PAD).size() * (font.lineHeight + 1);
-        int height = PAD + 12 + textHeight + 8 + BUTTON + PAD;
-        this.bounds = new Rect((screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
+        this.height = PAD + 12 + textHeight + 8 + BUTTON + PAD;
     }
 
     @Override
     public Rect bounds() {
-        return bounds;
+        return new Rect((context.screenWidth() - width) / 2, (context.screenHeight() - height) / 2, width, height);
     }
 
     @Override
     public void render(Draw d, int mouseX, int mouseY) {
+        Rect bounds = bounds();
         d.popupPanel(bounds);
         d.heading(title, bounds.x() + PAD, bounds.y() + PAD, width - 2 * PAD);
         d.wrappedText(message, bounds.x() + PAD, bounds.y() + PAD + 13, width - 2 * PAD, d.theme().description(), false);
@@ -96,6 +96,7 @@ public final class ConfirmPopup extends Popup {
 
     private List<Rect> buttons(Font font) {
         List<Rect> rects = new ArrayList<>();
+        Rect bounds = bounds();
         int x = bounds.right() - PAD;
         int y = bounds.bottom() - PAD - BUTTON;
         for (int i = choices.size() - 1; i >= 0; i--) {

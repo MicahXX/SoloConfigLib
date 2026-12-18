@@ -27,6 +27,8 @@ public final class DropdownPopup extends Popup {
     private final int selected;
     private int highlighted;
     private int scroll;
+    private int lastMouseX = Integer.MIN_VALUE;
+    private int lastMouseY;
 
     public DropdownPopup(Rect anchor, List<Component> choices, List<Icon> icons, int selected, IntConsumer onPick,
                          int screenWidth, int screenHeight, int textWidth) {
@@ -36,7 +38,7 @@ public final class DropdownPopup extends Popup {
         this.selected = selected;
         this.highlighted = Math.max(0, selected);
         int rows = Math.min(MAX_ROWS, choices.size());
-        int width = Math.max(anchor.width(), textWidth + (icons != null ? 30 : 16));
+        int width = Math.min(Math.max(anchor.width(), textWidth + (icons != null ? 30 : 16)), screenWidth - 4);
         int height = rows * ROW + 4;
         int x = Math.clamp(anchor.right() - width, 2, Math.max(2, screenWidth - width - 2));
         int y = anchor.bottom() + 1;
@@ -55,7 +57,11 @@ public final class DropdownPopup extends Popup {
         Theme theme = d.theme();
         d.popupPanel(bounds);
         int rows = Math.min(MAX_ROWS, choices.size());
-        if (bounds.contains(mouseX, mouseY)) {
+        // only when it moved, so a resting mouse doesn't fight the arrow keys
+        boolean moved = mouseX != lastMouseX || mouseY != lastMouseY;
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
+        if (moved && bounds.contains(mouseX, mouseY)) {
             int index = scroll + (mouseY - bounds.y() - 2) / ROW;
             if (index >= scroll && index < Math.min(choices.size(), scroll + rows)) highlighted = index;
         }
@@ -89,6 +95,7 @@ public final class DropdownPopup extends Popup {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         scroll = Math.clamp(scroll - (int) Math.signum(amount), 0, Math.max(0, choices.size() - MAX_ROWS));
+        lastMouseX = Integer.MIN_VALUE;
         return true;
     }
 

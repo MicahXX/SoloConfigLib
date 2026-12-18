@@ -20,16 +20,19 @@ public final class Registry {
     }
 
     public static void register(SoloConfig config) {
-        synchronized (CONFIGS) {
-            for (SoloConfig other : CONFIGS) {
-                if (other.id().equals(config.id()) && other.fileName().equals(config.fileName())) {
-                    throw new IllegalStateException("A config for '" + config.id() + "' already exists; "
-                            + "create it once and keep it in a static field (or give a second one its own fileName)");
-                }
-            }
-            CONFIGS.add(config);
-        }
+        CONFIGS.add(config);
         Platform.offerScreen(config);
+    }
+
+    /** Checked on load, so a second config has had the chance to pick its own fileName. */
+    public static void checkFile(SoloConfig config) {
+        if (config.usesOwnStorage()) return;
+        for (SoloConfig other : all()) {
+            if (other != config && !other.usesOwnStorage() && other.fileName().equals(config.fileName())) {
+                throw new IllegalStateException("Two configs save to " + config.fileName() + "; create '" + config.id()
+                        + "' once and keep it in a static field, or give the second one its own fileName");
+            }
+        }
     }
 
     public static List<SoloConfig> all() {

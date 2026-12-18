@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Holds messages that come up before the game can show them (like a broken config at startup) until
- * the first tick.
+ * the loading screen is gone. Before that there are no translations either.
  */
 @ApiStatus.Internal
 public final class Toasts {
@@ -27,6 +27,7 @@ public final class Toasts {
     }
 
     public static void show(Minecraft minecraft) {
+        if (minecraft.gui.overlay() != null) return;
         List<Message> ready;
         synchronized (Toasts.class) {
             if (QUEUE.isEmpty()) return;

@@ -121,27 +121,33 @@ public final class ListControl<T> extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        List<T> values = option.pending();
+        if (event.button() != 0) return false;
         double x = event.x();
         double y = event.y();
+        // finish the open edit first, the buttons below change which line is which
+        Rect addLine = line(option.pending().size());
+        boolean onAddLine = y >= addLine.y();
+        if (context.isFocused(this) && x >= button(addLine, onAddLine ? 0 : 2).x()) {
+            if (onAddLine && editing == -1) {
+                commitAdd();
+                return false;
+            }
+            context.focus(null);
+        }
+        List<T> values = option.pending();
         for (int i = 0; i < lines(); i++) {
             Rect line = line(i);
             if (!line.contains(x, y)) continue;
             if (i == values.size()) {
-                if (button(line, 0).contains(x, y)) {
-                    commitAdd();
-                } else {
-                    startEditing(-1, "");
-                    input.click(context.font(), x, line.x() + 4, false);
-                }
-                return false;
+                if (!(context.isFocused(this) && editing == -1)) startEditing(-1, "");
+                input.click(context.font(), x, line.x() + 4, false);
+                return true;
             }
             if (button(line, 0).contains(x, y)) {
                 List<T> copy = new ArrayList<>(values);
                 copy.remove(i);
                 option.setPending(copy);
                 Sounds.bundle(false);
-                context.focus(null);
             } else if (button(line, 1).contains(x, y)) {
                 move(i, 1);
             } else if (button(line, 2).contains(x, y)) {
@@ -150,10 +156,16 @@ public final class ListControl<T> extends Control {
                 if (!(context.isFocused(this) && editing == i)) startEditing(i, option.print(values.get(i)));
                 input.click(context.font(), x, line.x() + 4, false);
                 if (doubleClick) input.selectAll();
+                return !doubleClick;
             }
             return false;
         }
         return false;
+    }
+
+    @Override
+    public void mouseDragged(MouseButtonEvent event) {
+        if (context.isFocused(this)) input.drag(context.font(), event.x(), area.x() + 4);
     }
 
     private void move(int index, int direction) {
@@ -166,7 +178,10 @@ public final class ListControl<T> extends Control {
     }
 
     private void startEditing(int index, String text) {
-        if (context.isFocused(this) && editing >= 0 && editing != index) commitEdit();
+        if (context.isFocused(this) && editing != index) {
+            if (editing >= 0) commitEdit();
+            else add();
+        }
         context.focus(this);
         editing = index;
         invalid = false;
@@ -191,6 +206,8 @@ public final class ListControl<T> extends Control {
             }
             return true;
         }
+        // Escape drops the edit, clicking away keeps it
+        if (event.key() == Keys.ESCAPE) input.setText("");
         return input.keyPressed(event);
     }
 
@@ -201,8 +218,9 @@ public final class ListControl<T> extends Control {
 
     @Override
     public void focusChanged(boolean focused) {
-        if (!focused && editing >= 0) commitEdit();
         if (!focused) {
+            if (editing >= 0) commitEdit();
+            else add();
             editing = -1;
             input.setText("");
             invalid = false;
@@ -211,18 +229,24 @@ public final class ListControl<T> extends Control {
 
     private void commitAdd() {
         if (input.text().isBlank() || !canAdd()) return;
-        T parsed = option.parse(input.text().strip());
-        if (parsed == null) {
+        if (!add()) {
             invalid = true;
             Sounds.denied();
             return;
         }
-        List<T> copy = new ArrayList<>(option.pending());
-        copy.add(parsed);
-        option.setPending(copy);
         Sounds.bundle(true);
         // stay in the add line so several can be typed in a row
         startEditing(-1, "");
+    }
+
+    private boolean add() {
+        if (input.text().isBlank() || !canAdd()) return false;
+        T parsed = option.parse(input.text().strip());
+        if (parsed == null) return false;
+        List<T> copy = new ArrayList<>(option.pending());
+        copy.add(parsed);
+        option.setPending(copy);
+        return true;
     }
 
     private void commitEdit() {

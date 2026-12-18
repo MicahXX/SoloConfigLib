@@ -23,7 +23,7 @@ public final class KeybindOption extends AbstractOption<InputConstants.Key, Keyb
     private final KeyMapping mapping;
 
     public KeybindOption(KeyMapping mapping) {
-        super(mapping.getName(), mapping.getDefaultKey(), CODEC);
+        super(mapping.getName().replaceAll("[^A-Za-z0-9_.-]", "_"), mapping.getDefaultKey(), CODEC);
         this.mapping = mapping;
         notStored();
         name(Component.translatable(mapping.getName()));
@@ -42,11 +42,21 @@ public final class KeybindOption extends AbstractOption<InputConstants.Key, Keyb
         List<Component> conflicts = new ArrayList<>();
         if (key.equals(InputConstants.UNKNOWN)) return conflicts;
         for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
-            if (other != mapping && InputConstants.getKey(other.saveString()).equals(key)) {
+            if (other != mapping && keyOf(other).equals(key)) {
                 conflicts.add(Component.translatable(other.getName()));
             }
         }
         return conflicts;
+    }
+
+    /** An unsaved key of another binding in this config already counts. */
+    private InputConstants.Key keyOf(KeyMapping other) {
+        if (config() != null) {
+            for (AbstractOption<?, ?> option : config().options()) {
+                if (option instanceof KeybindOption keybind && keybind.mapping == other) return keybind.pending();
+            }
+        }
+        return InputConstants.getKey(other.saveString());
     }
 
     @Override

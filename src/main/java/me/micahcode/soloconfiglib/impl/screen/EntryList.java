@@ -11,6 +11,7 @@ import me.micahcode.soloconfiglib.api.gui.Draw;
 import me.micahcode.soloconfiglib.api.gui.Rect;
 import me.micahcode.soloconfiglib.api.option.TextEntry;
 import me.micahcode.soloconfiglib.api.option.WidgetEntry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +34,10 @@ final class EntryList {
     private static final double GLOW_OUT = 0.45;
 
     /** A group as the page shows it. title is null for the untitled group at the top. */
-    record Section(Group group, @Nullable Component title, List<Entry<?>> entries) {
+    record Section(Group group, @Nullable Component title, List<Entry<?>> entries, boolean foldable) {
+    }
+
+    private record Heading(Section section, Rect rect) {
     }
 
     private record Item(Section section, @Nullable Entry<?> entry, int y, int height) {
@@ -49,6 +53,9 @@ final class EntryList {
     private final List<Item> items = new ArrayList<>();
     private final List<Block> blocks = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
+    private final List<Heading> headings = new ArrayList<>();
+    private final Map<Group, Boolean> folded = new HashMap<>();
+    private final ScrollDrag scrollDrag = new ScrollDrag();
     private final Map<Object, Anim> anims = new HashMap<>();
     private final Anim scroll = new Anim(0);
     private final Anim scrollbarAlpha = new Anim(0);
@@ -79,14 +86,18 @@ final class EntryList {
         int y = 4;
         boolean first = true;
         for (Section section : sections) {
-            if (!first) y += GROUP_GAP;
-            first = false;
-            int headingHeight = section.title() != null ? HEADING : 0;
+            boolean folded = isFolded(section);
+            // a group whose rows are all hidden takes its heading with it
+            boolean any = section.entries().stream().anyMatch(Entry::isVisible);
+            double shown = Colors.easeInOut(anim("group", section.group(), any ? 1 : 0).approach(any ? 1 : 0, 20));
+            if (!first) y += (int) Math.round(GROUP_GAP * shown);
+            first &= shown == 0;
+            int headingHeight = section.title() != null ? (int) Math.round(HEADING * shown) : 0;
             items.add(new Item(section, null, y, headingHeight));
             y += headingHeight;
             int blockTop = y;
             for (Entry<?> entry : section.entries()) {
-                boolean visible = entry.isVisible();
+                boolean visible = !folded && entry.isVisible();
                 double amount = Colors.easeInOut(anim("fold", entry, visible ? 1 : 0).approach(visible ? 1 : 0, 20));
                 int height = (int) Math.round(rowHeight(entry, width) * amount);
                 items.add(new Item(section, entry, y, height));
@@ -116,6 +127,22 @@ final class EntryList {
         scrollNow = scroll.approach(targetScroll, 22);
     }
 
+    private boolean isFolded(Section section) {
+        return section.foldable() && folded.getOrDefault(section.group(), section.group().isCollapsedByDefault());
+    }
+
+    /** Folds or unfolds the group if its heading is there. */
+    boolean toggleHeadingAt(double mouseX, double mouseY) {
+        if (!view.contains(mouseX, mouseY)) return false;
+        for (Heading heading : headings) {
+            if (!heading.rect().contains(mouseX, mouseY)) continue;
+            folded.put(heading.section().group(), !isFolded(heading.section()));
+            if (selected != null && selected.group() == heading.section().group()) selected = null;
+            return true;
+        }
+        return false;
+    }
+
     private int rowHeight(Entry<?> entry, int width) {
         Control control = controls.apply(entry);
         return switch (control.layout()) {
@@ -136,6 +163,7 @@ final class EntryList {
     void render(Draw d, int mouseX, int mouseY, boolean interactive) {
         Theme theme = d.theme();
         rows.clear();
+        headings.clear();
         hovered = null;
         boolean mouseInside = interactive && view.contains(mouseX, mouseY);
         int width = columnWidth();
@@ -154,7 +182,7 @@ final class EntryList {
             int height = item.height();
             if (height <= 0 || top > view.bottom() || top + height < view.y()) continue;
             if (item.entry() == null) {
-                d.heading(item.section().title(), x, top + 5, width);
+                renderHeading(d, item.section(), x, top, width, height, mouseInside, mouseX, mouseY);
                 continue;
             }
             Entry<?> entry = item.entry();
@@ -175,8 +203,51 @@ final class EntryList {
 
         boolean active = mouseInside || System.nanoTime() - lastScrollNanos < 800_000_000L;
         double alpha = scrollbarAlpha.approach(active ? 1 : 0.45, 12);
-        Rect track = new Rect(view.right() - 8, view.y() + 2, 6, view.height() - 4);
-        d.scrollbar(track, view.height(), contentHeight, scrollNow, alpha);
+        d.scrollbar(track(), view.height(), contentHeight, scrollNow, scrollDrag.active() ? 1 : alpha);
+    }
+
+    private void renderHeading(Draw d, Section section, int x, int top, int width, int height, boolean mouseInside, int mouseX, int mouseY) {
+        if (height < HEADING) {
+            d.clip(new Rect(view.x(), top, view.width(), height));
+            d.heading(section.title(), x, top + 5, width);
+            d.endClip();
+            return;
+        }
+        Theme theme = d.theme();
+        d.heading(section.title(), x, top + 5, width - 20);
+        if (!section.foldable()) return;
+        Rect rect = new Rect(x - BLOCK_PAD, top, width + 2 * BLOCK_PAD, HEADING);
+        headings.add(new Heading(section, rect));
+        boolean over = mouseInside && rect.contains(mouseX, mouseY);
+        boolean folded = isFolded(section);
+        double hover = anim("heading", section.group(), 0).approach(over ? 1 : 0, over ? 40 : 25);
+        Component title = theme.boldHeadings() ? section.title().copy().withStyle(ChatFormatting.BOLD) : section.title();
+        int markX = x + Math.min(width - 20, d.font().width(title)) + 5;
+        if (folded) d.chevronRight(markX + 1, top + 6, Colors.mix(theme.faint(), theme.text(), hover));
+        else if (hover > 0) d.chevronDown(markX, top + 7, Colors.fade(theme.text(), hover));
+        boolean unsaved = folded && section.entries().stream().anyMatch(entry -> entry instanceof AbstractOption<?, ?> option && option.isUnsaved());
+        if (unsaved) d.text("*", markX + 9, top + 5, theme.accentText(), true);
+    }
+
+    private Rect track() {
+        return new Rect(view.right() - 8, view.y() + 2, 6, view.height() - 4);
+    }
+
+    boolean startScrollbar(double mouseX, double mouseY) {
+        if (!scrollDrag.start(track(), view.height(), contentHeight, scrollNow, mouseX, mouseY)) return false;
+        dragScrollbar(mouseY);
+        return true;
+    }
+
+    void dragScrollbar(double mouseY) {
+        if (!scrollDrag.active()) return;
+        targetScroll = scrollDrag.scrollAt(mouseY);
+        scroll.set(targetScroll);
+        lastScrollNanos = System.nanoTime();
+    }
+
+    void stopScrollbar() {
+        scrollDrag.stop();
     }
 
     private Row renderRow(Draw d, Entry<?> entry, Rect rect, int x, int width, boolean over, int mouseX, int mouseY) {

@@ -34,7 +34,7 @@ public final class ToggleControl extends Control {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return activate();
+        return event.button() == 0 && activate();
     }
 
     @Override

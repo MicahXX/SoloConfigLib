@@ -53,7 +53,12 @@ public final class SliderControl<N extends Number & Comparable<N>> extends Contr
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (typing) return false;
+        if (event.button() != 0) return false;
+        if (typing) {
+            input.click(context.font(), event.x(), area.x() + 4, event.hasShiftDown());
+            if (doubleClick) input.selectAll();
+            return !doubleClick;
+        }
         if (doubleClick) {
             startTyping();
             return false;
@@ -65,6 +70,7 @@ public final class SliderControl<N extends Number & Comparable<N>> extends Contr
 
     @Override
     public void mouseDragged(MouseButtonEvent event) {
+        if (typing) input.drag(context.font(), event.x(), area.x() + 4);
         if (!dragging) return;
         N before = option.pending();
         option.setFraction((event.x() - area.x() - 4) / Math.max(1, area.width() - 8));

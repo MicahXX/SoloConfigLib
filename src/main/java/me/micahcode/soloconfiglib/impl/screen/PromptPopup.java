@@ -31,31 +31,32 @@ public final class PromptPopup extends Popup {
     private final TextInput input = new TextInput().maxLength(48);
     private final Anim cancelHover = new Anim(0);
     private final Anim doneHover = new Anim(0);
-    private final Rect bounds;
+    private final int width;
 
     public PromptPopup(Component title, String initial, Function<String, @Nullable Component> problem, Consumer<String> onDone,
-                       int screenWidth, int screenHeight) {
+                       int screenWidth) {
         this.title = title;
         this.problem = problem;
         this.onDone = onDone;
         input.setText(initial);
         input.selectAll();
-        int width = Math.min(WIDTH, screenWidth - 20);
-        // title, field, one line for the problem, buttons
-        int height = PAD + 13 + FIELD + 14 + BUTTON + PAD;
-        this.bounds = new Rect((screenWidth - width) / 2, (screenHeight - height) / 2, width, height);
+        this.width = Math.min(WIDTH, screenWidth - 20);
     }
 
     @Override
     public Rect bounds() {
-        return bounds;
+        // title, field, one line for the problem, buttons
+        int height = PAD + 13 + FIELD + 14 + BUTTON + PAD;
+        return new Rect((context.screenWidth() - width) / 2, (context.screenHeight() - height) / 2, width, height);
     }
 
     private Rect field() {
+        Rect bounds = bounds();
         return new Rect(bounds.x() + PAD, bounds.y() + PAD + 13, bounds.width() - 2 * PAD, FIELD);
     }
 
     private Rect doneButton() {
+        Rect bounds = bounds();
         return new Rect(bounds.right() - PAD - 64, bounds.bottom() - PAD - BUTTON, 64, BUTTON);
     }
 
@@ -72,6 +73,7 @@ public final class PromptPopup extends Popup {
 
     @Override
     public void render(Draw d, int mouseX, int mouseY) {
+        Rect bounds = bounds();
         d.popupPanel(bounds);
         d.heading(title, bounds.x() + PAD, bounds.y() + PAD, bounds.width() - 2 * PAD);
 
@@ -105,6 +107,11 @@ public final class PromptPopup extends Popup {
             accept();
         }
         return true;
+    }
+
+    @Override
+    public void mouseDragged(MouseButtonEvent event) {
+        input.drag(context.font(), event.x(), field().x() + 4);
     }
 
     @Override

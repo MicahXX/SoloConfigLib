@@ -1,6 +1,8 @@
 package me.micahcode.soloconfiglib.api.option;
 
+import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import me.micahcode.soloconfiglib.api.AbstractOption;
 import me.micahcode.soloconfiglib.api.gui.Control;
 import me.micahcode.soloconfiglib.api.gui.ControlContext;
@@ -60,6 +62,16 @@ public final class TextOption extends AbstractOption<String, TextOption> {
     @Override
     protected String normalize(String value) {
         return value.length() > maxLength ? value.substring(0, maxLength) : value;
+    }
+
+    /** A hand-edited text that fails the check falls back to the default like any other bad value. */
+    @Override
+    public DataResult<String> decode(JsonElement json) {
+        return super.decode(json).flatMap(text -> {
+            if (text.length() > maxLength) return DataResult.success(text);
+            Component problem = validator.apply(text);
+            return problem == null ? DataResult.success(text) : DataResult.error(problem::getString);
+        });
     }
 
     @Override

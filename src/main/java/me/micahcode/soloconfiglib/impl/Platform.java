@@ -74,7 +74,9 @@ public final class Platform {
         //?} else {
         /*var mods = net.neoforged.fml.ModList.get();
         if (mods == null) return Optional.empty();
-        return mods.getModContainerById(modId).flatMap(mod -> mod.getModInfo().getLogoFile());
+        return mods.getModContainerById(modId).flatMap(mod ->
+                // newer neoforge versions have their own key for square icons
+                mod.getModInfo().getConfig().<String>getConfigElement("iconFile").or(() -> mod.getModInfo().getLogoFile()));
         *///?}
     }
 

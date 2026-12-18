@@ -22,6 +22,8 @@
   "soloconfiglib.list.add": "Add...",
   "soloconfiglib.keybind.conflict": "Also used by %s",
   "soloconfiglib.toast.restart": "Restart the game to apply all changes.",
+  "soloconfiglib.toast.saveFailed.title": "%s settings couldn't be saved",
+  "soloconfiglib.toast.saveFailed": "Check if %s is open in another program or read-only.",
   "soloconfiglib.toast.broken.title": "%s settings couldn't be read",
   "soloconfiglib.toast.broken": "Using the defaults. The old file was kept as %s.",
 

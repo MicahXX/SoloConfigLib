@@ -33,7 +33,7 @@ public final class DropdownControl<T> extends Control {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.isRightMouse()) return adjust(-1);
-        return activate();
+        return event.button() == 0 && activate();
     }
 
     @Override

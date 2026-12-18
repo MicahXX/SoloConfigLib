@@ -1,7 +1,10 @@
 package me.micahcode.soloconfiglib.api.option;
 
+import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import me.micahcode.soloconfiglib.api.AbstractOption;
+import me.micahcode.soloconfiglib.api.SoloConfig;
 import me.micahcode.soloconfiglib.api.gui.Control;
 import me.micahcode.soloconfiglib.api.gui.ControlContext;
 import me.micahcode.soloconfiglib.impl.control.ListControl;
@@ -71,6 +74,15 @@ public final class ListOption<T> extends AbstractOption<List<T>, ListOption<T>> 
     protected List<T> normalize(List<T> value) {
         List<T> copy = value.stream().filter(Objects::nonNull).toList();
         return copy.size() > maxSize ? copy.subList(0, maxSize) : copy;
+    }
+
+    /** One bad element only loses itself, not the whole list. */
+    @Override
+    public DataResult<List<T>> decode(JsonElement json) {
+        DataResult<List<T>> result = super.decode(json);
+        if (result.result().isPresent() || !json.isJsonArray()) return result;
+        return result.resultOrPartial(error -> SoloConfig.LOGGER.warn("Skipped bad entries of list '{}': {}", id(), error))
+                .map(DataResult::success).orElse(result);
     }
 
     @Override

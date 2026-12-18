@@ -20,6 +20,8 @@ public final class TextInput {
     private int cursor;
     private int anchor;
     private int scroll;
+    private int pressed;
+    private boolean dragged;
     private int maxLength = 256;
     private IntPredicate allowed = codepoint -> true;
     private Consumer<String> listener = text -> {
@@ -83,17 +85,17 @@ public final class TextInput {
         boolean word = event.hasControlDown();
         switch (event.key()) {
             case Keys.BACKSPACE -> {
-                if (!hasSelection()) anchor = word ? wordStart(cursor) : Math.max(0, cursor - 1);
+                if (!hasSelection()) anchor = word ? wordStart(cursor) : previous(cursor);
                 replaceSelection("");
             }
             case Keys.DELETE -> {
-                if (!hasSelection()) anchor = word ? wordEnd(cursor) : Math.min(text.length(), cursor + 1);
+                if (!hasSelection()) anchor = word ? wordEnd(cursor) : next(cursor);
                 replaceSelection("");
             }
             case Keys.LEFT -> moveTo(word ? wordStart(cursor)
-                    : hasSelection() && !select ? Math.min(cursor, anchor) : cursor - 1, select);
+                    : hasSelection() && !select ? Math.min(cursor, anchor) : previous(cursor), select);
             case Keys.RIGHT -> moveTo(word ? wordEnd(cursor)
-                    : hasSelection() && !select ? Math.max(cursor, anchor) : cursor + 1, select);
+                    : hasSelection() && !select ? Math.max(cursor, anchor) : next(cursor), select);
             case Keys.HOME -> moveTo(0, select);
             case Keys.END -> moveTo(text.length(), select);
             default -> {
@@ -112,10 +114,35 @@ public final class TextInput {
 
     /** textX is where render() drew the text. */
     public void click(Font font, double mouseX, int textX, boolean extendSelection) {
-        String visible = text.substring(Math.min(scroll, text.length()));
-        int index = scroll + font.plainSubstrByWidth(visible, (int) Math.round(mouseX - textX)).length();
-        moveTo(index, extendSelection);
+        pressed = indexAt(font, mouseX, textX);
+        dragged = false;
+        moveTo(pressed, extendSelection);
         blinkStart = System.currentTimeMillis();
+    }
+
+    /** Selects from where the mouse went down to where it is now. */
+    public void drag(Font font, double mouseX, int textX) {
+        int index = indexAt(font, mouseX, textX);
+        if (!dragged && index == pressed) return;
+        dragged = true;
+        anchor = Math.min(pressed, text.length());
+        cursor = index;
+        blinkStart = System.currentTimeMillis();
+    }
+
+    private int indexAt(Font font, double mouseX, int textX) {
+        int start = Math.min(scroll, text.length());
+        if (mouseX < textX) return previous(start);
+        return start + font.plainSubstrByWidth(text.substring(start), (int) Math.round(mouseX - textX)).length();
+    }
+
+    // whole characters, an emoji is two chars
+    private int previous(int index) {
+        return index <= 0 ? 0 : text.offsetByCodePoints(index, -1);
+    }
+
+    private int next(int index) {
+        return index >= text.length() ? text.length() : text.offsetByCodePoints(index, 1);
     }
 
     public void render(Draw d, int x, int y, int width, boolean focused, Component placeholder, int color, int hintColor) {
@@ -155,6 +182,7 @@ public final class TextInput {
         int to = Math.max(cursor, anchor);
         int room = maxLength - (text.length() - (to - from));
         String added = filtered.length() > room ? filtered.substring(0, Math.max(0, room)) : filtered.toString();
+        if (!added.isEmpty() && Character.isHighSurrogate(added.charAt(added.length() - 1))) added = added.substring(0, added.length() - 1);
         String updated = text.substring(0, from) + added + text.substring(to);
         boolean changed = !updated.equals(text);
         text = updated;

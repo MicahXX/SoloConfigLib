@@ -38,11 +38,14 @@ final class DetailsPanel {
     private Rect card = Rect.EMPTY;
     private boolean canSave;
     private boolean canUndo;
+    private double scroll;
+    private int overflow;
     private long savedAt = Long.MIN_VALUE / 2;
 
     /** null keeps what was shown before. */
     void show(@Nullable Entry<?> entry) {
         if (entry == null) return;
+        if (entry != shown) scroll = 0;
         shown = entry;
         details = null;
     }
@@ -131,6 +134,8 @@ final class DetailsPanel {
         Theme theme = d.theme();
         int x = area.x() + PAD;
         int width = area.width() - 2 * PAD;
+        if (overflow > 0 && details == null && shown != null) width -= 5;
+        scroll = Math.clamp(scroll, 0, overflow);
         int y = area.y() + PAD + 1;
         d.clip(area);
         if (details != null) {
@@ -143,6 +148,7 @@ final class DetailsPanel {
             d.endClip();
             return;
         }
+        y -= (int) Math.round(scroll);
         y = d.wrappedText(shown.name(), x, y, width, theme.text(), true);
         y += 2;
         d.fill(x, y, x + width, y + 1, theme.rule());
@@ -169,8 +175,17 @@ final class DetailsPanel {
             d.clip(box.inset(1));
             preview.render(d, box.inset(1), mouseX, mouseY);
             d.endClip();
+            y = box.bottom();
         }
         d.endClip();
+        overflow = Math.max(0, y + (int) Math.round(scroll) + PAD - area.bottom());
+        Rect track = new Rect(area.right() - 7, area.y() + 2, 6, area.height() - 4);
+        d.scrollbar(track, area.height(), area.height() + overflow, scroll, 0);
+    }
+
+    /** Long descriptions scroll. */
+    void scroll(double mouseX, double mouseY, double amount) {
+        if (text.contains(mouseX, mouseY)) scroll = Math.clamp(scroll - amount * 12, 0, overflow);
     }
 
     private static <T> int choiceDescription(Draw d, ChoiceOption<T> choice, int x, int y, int width) {
