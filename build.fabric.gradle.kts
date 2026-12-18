@@ -78,3 +78,15 @@ publishing {
         }
     }
 }
+
+// quilt loads the fabric jar as it is, this only gives it its own file. It doesn't run on 26.4 yet
+if (sc.current.parsed < "26.4") {
+    val quiltJar = tasks.register<Zip>("quiltJar") {
+        val modJar = tasks.named<AbstractArchiveTask>(if (sc.current.parsed < "26.1") "remapJar" else "jar")
+        from(zipTree(modJar.flatMap { it.archiveFile }))
+        archiveBaseName = "soloconfiglib-quilt"
+        archiveExtension = "jar"
+        destinationDirectory = layout.buildDirectory.dir("libs")
+    }
+    tasks.assemble { dependsOn(quiltJar) }
+}
