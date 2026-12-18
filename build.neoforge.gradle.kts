@@ -56,6 +56,7 @@ tasks {
     }
 
     withType<Jar>().configureEach {
+        if (sc.current.version == "26.4") archiveVersion = "${project.version}.x"
         from(rootProject.file("LICENSE.txt")) { rename { "${it}_soloconfiglib" } }
     }
 }
